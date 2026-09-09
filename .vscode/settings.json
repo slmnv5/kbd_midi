@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "input.h": "c",
+        "midiclient.h": "c",
+        "*.tcc": "c",
+        "string": "c",
+        "unordered_map": "c",
+        "string_view": "c",
+        "utils.h": "c"
+    }
+}

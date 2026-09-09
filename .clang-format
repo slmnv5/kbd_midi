@@ -1,0 +1,10 @@
+# .clang-format
+
+# Set the desired maximum line length (e.g., 80, 100, 120)
+ColumnLimit: 150
+
+# Prevent clang-format from breaking long comments into multiple lines
+ReflowComments: false
+
+
+
