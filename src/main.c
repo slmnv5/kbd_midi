@@ -92,7 +92,7 @@ int main(int argc, char *argv[]) {
 
   if (parseKbdMaping(&moc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
-    exit(100);
+    return 1;
   }
   printf("keyCount: %d, valCount: %d\n", moc.keyCount, moc.valCount);
 
@@ -141,5 +141,5 @@ int main(int argc, char *argv[]) {
   close(fd);
   snd_seq_close(moc.seqHandle);
 
-  exit(0);
+  return 0;
 }
