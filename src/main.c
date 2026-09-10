@@ -96,14 +96,6 @@ int main(int argc, char *argv[]) {
   }
   printf("keyCount: %d, valCount: %d\n", moc.keyCount, moc.valCount);
 
-  for (int i = 0; i < moc.keyCount; i++) {
-    printf("Key: %s, MIDI value: %d\n", moc.keyArr[i], moc.valArr[i]);
-  }
-
-  fprintf(stderr, "--velocity: %d\n", moc.velocity);
-  fprintf(stderr, "--channel: %d\n", moc.channel);
-  fprintf(stderr, "--send-cc: %d\n", moc.sendCc);
-
   char *devicePath = findKeyboardDevice();
   if (devicePath == NULL) {
     fprintf(stderr, "No keyboard device found\n");
@@ -117,6 +109,14 @@ int main(int argc, char *argv[]) {
     return 102;
   }
 
+  for (int i = 0; i < moc.keyCount; i++) {
+    printf("Key: %s, MIDI value: %d\n", moc.keyArr[i], moc.valArr[i]);
+  }
+
+  fprintf(stderr, "--velocity: %d\n", moc.velocity);
+  fprintf(stderr, "--channel: %d\n", moc.channel);
+  fprintf(stderr, "--send-cc: %d\n", moc.sendCc);
+  
   if (!openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.clientName);
     return 103;
