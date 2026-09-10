@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
       return 0;
     } else {
       fprintf(stdout, "Unknown argument: %s\nFor help use: %s --help\n", argv[i], argv[0]);
-      exit(1);
+      return 1;
     }
   }
 
