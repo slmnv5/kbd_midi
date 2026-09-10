@@ -90,7 +90,10 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  parseKbdMaping(&moc, keys, values);
+  if (parseKbdMaping(&moc, keys, values) < 0) {
+    fprintf(stderr, "Failed to parse --keys and --values\n");
+    exit(100);
+  }
   printf("keyCount: %d, valCount: %d\n", moc.keyCount, moc.valCount);
 
   for (int i = 0; i < moc.keyCount; i++) {

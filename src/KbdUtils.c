@@ -117,27 +117,28 @@ int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim) {
   return 0;
 }
 
-void parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
+int parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
   if (splitByDelim(&moc->keyArr, &moc->valCount, values, ',') < 0) {
     fprintf(stderr, "parseKbdMaping() fail to parse --values");
-    exit(1);
+    return -1;
   }
   for (int i = 0; i < moc->valCount; i++) {
     moc->valArr[i] = atoi(moc->keyArr[i]);
     if (moc->valArr[i] < 0 || moc->valArr[i] > 127) {
       fprintf(stderr, "parseKbdMaping() value not in range [1..127]: %s\n", moc->keyArr[i]);
-      exit(1);
+      return -1;
     }
   }
 
   if (splitByDelim(&moc->keyArr, &moc->keyCount, keys, ',') < 0) {
     fprintf(stderr, "parseKbdMaping() fail to parse --keys");
-    exit(1);
+    return -1;
   }
   if (moc->keyCount != moc->valCount) {
     fprintf(stderr, "parseKbdMaping() count of --keys and --values: %d != %d\n", moc->keyCount, moc->valCount);
-    exit(1);
+    return -1;
   }
+  return 0;
 }
 
 int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd) {
