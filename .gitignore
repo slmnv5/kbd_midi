@@ -1,3 +1,9 @@
+# Ignore all files and directories starting with a dot
+**/.*
+# But keep the .gitignore file itself
+!.gitignore  
+
+
 # Prerequisites
 *.d
 
