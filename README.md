@@ -1,20 +1,8 @@
-# midi_kbd - MIDI controller out of computer keyboard.
+# kbd_midi - MIDI controller out of computer keyboard.
 
-
-converting old project form c++ to c
-....
-
-
-
-
-
-This Linux application uses typing keyboard to generate MIDI notes. Notes assigned to keys in config file: [kbdmap.txt](kbdmap.txt). Key press and release events generate separate note ON and note OFF messages. Notes velocity is fixed.
-It creates MIDI OUT port. In Linux reading keyboard events requires root access so this should be run using sudo:
-
-sudo midi_kbd -k kbdmap.txt
-
-
-
-
-
+This Linux only application creates MIDI OUT port and uses typing keyboard to generate MIDI messages. 
+Key press and release events generate separate note ON/OFF or CC messages. 
+Keys, assigned notes, note/CC velocity, channel, ... are passed as input parameters. 
  
+In Linux reading keyboard events requires root access or user membership in a group "Input".
+
