@@ -86,14 +86,12 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;
   }
-  printf("keyCount: %d, valCount: %d\n", moc.keyCount, moc.valCount);
 
   const char *devicePath = findKeyboardDevice();
   if (devicePath == NULL) {
     fprintf(stderr, "No keyboard device found\n");
     return 101;
   }
-  printf("Using keyboard device: %s\n", devicePath);
 
   int fd = open(devicePath, O_RDONLY);
   if (fd == -1) {
