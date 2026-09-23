@@ -1,32 +1,6 @@
 #include "KbdUtils.h"
 #include "KbdCodes.h"
 
-void toUpperCase(char *str) {
-  while (*str) {
-    *str = toupper((unsigned char)*str);
-    str++;
-  }
-}
-
-void strip(char *str) {
-  if (!str)
-    return;
-
-  char *start = str;
-  while (isspace((unsigned char)*start))
-    start++;
-
-  char *end = start + strlen(start);
-
-  while (end > start && isspace((unsigned char)*(end - 1)))
-    end--;
-
-  *end = '\0';
-
-  if (start != str)
-    memmove(str, start, end - start + 1);
-}
-
 #define BITS_PER_LONG (8 * sizeof(long))
 #define NBITS(x) ((((x)-1) / BITS_PER_LONG) + 1)
 #define OFF(x) ((x) % BITS_PER_LONG)
@@ -64,62 +38,30 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-const char *findKeyboardDevice2() {
-  FILE *fp = fopen("/proc/bus/input/devices", "r");
-  if (!fp) {
-    perror("Error opening /proc/bus/input/devices");
-    return NULL;
+void toUpperCase(char *str) {
+  while (*str) {
+    *str = toupper((unsigned char)*str);
+    str++;
   }
+}
 
-  char line[1024];
-  int isRealKeyboard = 0;
-  int hasKeyboardName = 0;
-  char eventNode[64] = {0};
-  char *devicePath = NULL;
+void strip(char *str) {
+  if (!str)
+    return;
 
-  while (fgets(line, sizeof(line), fp)) {
-    // A blank line signifies the end of a single device section
-    if (strcmp(line, "\n") == 0 || strcmp(line, "\r\n") == 0) {
-      if (hasKeyboardName && isRealKeyboard && strlen(eventNode) > 0) {
-        devicePath = malloc(128);
-        if (devicePath) {
-          snprintf(devicePath, 128, "/dev/input/event%s", eventNode);
-        }
-        break; // Alphanumeric keyboard located; kill the loop
-      }
-      isRealKeyboard = 0;
-      hasKeyboardName = 0;
-      eventNode[0] = '\0';
-      continue;
-    }
+  char *start = str;
+  while (isspace((unsigned char)*start))
+    start++;
 
-    if (strncmp(line, "B: EV=", 6) == 0) {
-      if (strstr(line, "120013") != NULL || strstr(line, "12001f") != NULL) {
-        isRealKeyboard = 1;
-      }
-    } else if (strncmp(line, "H: Handlers=", 12) == 0) {
-      char *p = strstr(line, "event");
-      if (!p)
-        continue;
+  char *end = start + strlen(start);
 
-      int i = 0;
-      p += 5;
-      while (*p >= '0' && *p <= '9' && i < 63) {
-        eventNode[i++] = *p++;
-      }
-      eventNode[i] = '\0';
-    } else if (strncmp(line, "N: Name=", 8) == 0) {
-      toUpperCase(line);
+  while (end > start && isspace((unsigned char)*(end - 1)))
+    end--;
 
-      // Must contain KEYBOARD, but filter out secondary virtual channels
-      if (strstr(line, "KEYBOARD") && !strstr(line, "CONSUMER") && !strstr(line, "SYSTEM")) {
-        hasKeyboardName = 1;
-      }
-    }
-  }
+  *end = '\0';
 
-  fclose(fp);
-  return devicePath; // Caller must free() this allocation!
+  if (start != str)
+    memmove(str, start, end - start + 1);
 }
 
 int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim) {

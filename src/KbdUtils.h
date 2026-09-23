@@ -34,6 +34,5 @@ int parseKbdMaping(MidiOutClient *moc, const char *noteKeys, const char *notes);
 int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd);
 
 const char *findKeyboardDevice();
-const char *findKeyboardDevice2();
 
 #endif
