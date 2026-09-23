@@ -102,7 +102,7 @@ int main(int argc, char *argv[]) {
   }
 
   for (int i = 0; i < moc.keyCount; i++) {
-    printf("Key: %s, MIDI value: %d\n", moc.keyArr[i], moc.valArr[i]);
+    fprintf(stderr, "Key: %s, MIDI value: %d\n", moc.keyArr[i], moc.valArr[i]);
   }
 
   fprintf(stderr, "--velocity: %d\n", moc.velocity);
