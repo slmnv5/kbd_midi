@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
   }
   printf("keyCount: %d, valCount: %d\n", moc.keyCount, moc.valCount);
 
-  char *devicePath = findKeyboardDevice();
+  const char *devicePath = findKeyboardDevice();
   if (devicePath == NULL) {
     fprintf(stderr, "No keyboard device found\n");
     return 101;

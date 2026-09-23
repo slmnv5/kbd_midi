@@ -33,6 +33,7 @@ int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim);
 int parseKbdMaping(MidiOutClient *moc, const char *noteKeys, const char *notes);
 int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd);
 
-char *findKeyboardDevice();
+const char *findKeyboardDevice();
+const char *findKeyboardDevice2();
 
 #endif

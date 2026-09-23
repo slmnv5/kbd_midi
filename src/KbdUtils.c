@@ -27,7 +27,44 @@ void strip(char *str) {
     memmove(str, start, end - start + 1);
 }
 
-char *findKeyboardDevice() {
+#define BITS_PER_LONG (8 * sizeof(long))
+#define NBITS(x) ((((x)-1) / BITS_PER_LONG) + 1)
+#define OFF(x) ((x) % BITS_PER_LONG)
+#define BIT(x) (1UL << OFF(x))
+#define LONG(x) ((x) / BITS_PER_LONG)
+#define IS_SET(bit, array) ((array[LONG(bit)] >> OFF(bit)) & 1)
+#define BUFF_SIZE 256
+
+const char *findKeyboardDevice() {
+  char *path = malloc(BUFF_SIZE);
+  char name[BUFF_SIZE] = "Unknown";
+  unsigned long bitmask[NBITS(KEY_MAX)];
+
+  for (int i = 0; i < 32; i++) {
+    snprintf(path, BUFF_SIZE, "/dev/input/event%d", i);
+
+    int fd = open(path, O_RDONLY | O_NONBLOCK);
+    if (fd < 0) {
+      continue;
+    }
+
+    memset(bitmask, 0, sizeof(bitmask));
+    if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(bitmask)), bitmask) >= 0) {
+      if (IS_SET(KEY_A, bitmask)) {
+        ioctl(fd, EVIOCGNAME(sizeof(name)), name);
+        fprintf(stderr, "Keyboard found: %s, name: %s\n", path, name);
+        close(fd);
+        return path;
+      }
+    }
+    close(fd);
+  }
+  free(path);
+  fprintf(stderr, "No keyboard found\n");
+  return NULL;
+}
+
+const char *findKeyboardDevice2() {
   FILE *fp = fopen("/proc/bus/input/devices", "r");
   if (!fp) {
     perror("Error opening /proc/bus/input/devices");
