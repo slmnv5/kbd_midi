@@ -68,10 +68,10 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(argv[i], "--send-cc") == 0) {
       moc.sendCc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
-      fprintf(stdout, "Usage: sudo %s\n%s", argv[0], help);
+      fprintf(stderr, "%s", gHelpStr);
       return 0;
     } else {
-      fprintf(stdout, "Unknown argument: %s\nFor help use: %s --help\n", argv[i], argv[0]);
+      fprintf(stderr, "Unknown argument: %s\nFor help use: %s --help\n", argv[i], argv[0]);
       return 1;
     }
   }
