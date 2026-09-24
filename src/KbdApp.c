@@ -5,38 +5,36 @@
 #include "MidiUtils.h"
 
 static int gRunKbd = 1;
+tatic ing gKbdFd = -1;
 
-static const char *gHelpStr =  "You must be admin or belong to group 'Input'.\n"
- "App. creates MIDI OUT port and sends MIDI command when\n"
-                          "typing key is pressed or released\n"
-                          "when key is released velocity is 0\n"
-                          "Arguments:\n"
-                          "  --keys - list of key names to send note, required\n"
-                          "  --values - list of MIDI values assigned to keys (0-127), required\n"
-                          "  --send-cc - send CC (control change) instead of note, default: false\n"
-                          "  --client - MIDI client name default: kbd_midi\n"
-                          "  --channel - MIDI channel (0-15), default: 0\n"
-                          "  --velocity - MIDI velocity when pressed (1-127), default: 127\n"
-                          "  --test - test mode, print key name and MIDI value\n"
-                          "  --help - show this info\n\n"
-                          "Examples, note quotes around spaces:\n"
-                          "--keys '1, 2, q, w' --values 11,12,13,14 --channel 2\n"
-                          "--keys 1,2 --values '11 , 12' --velocity 50\n"
-                          "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
-                          "--keys '~ , F2' --values '11,12' --send-cc\n";
+MidiOutClient gMoc = {0};
 
+static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
+                              "App. creates MIDI OUT port and sends MIDI command when\n"
+                              "typing key is pressed or released\n"
+                              "when key is released velocity is 0\n"
+                              "Arguments:\n"
+                              "  --keys - list of key names to send note, required\n"
+                              "  --values - list of MIDI values assigned to keys (0-127), required\n"
+                              "  --send-cc - send CC (control change) instead of note, default: false\n"
+                              "  --client - MIDI client name default: kbd_midi\n"
+                              "  --channel - MIDI channel (0-15), default: 0\n"
+                              "  --velocity - MIDI velocity when pressed (1-127), default: 127\n"
+                              "  --test - test mode, print key name and MIDI value\n"
+                              "  --help - show this info\n\n"
+                              "Examples, note quotes around spaces:\n"
+                              "--keys '1, 2, q, w' --values 11,12,13,14 --channel 2\n"
+                              "--keys 1,2 --values '11 , 12' --velocity 50\n"
+                              "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
+                              "--keys '~ , F2' --values '11,12' --send-cc\n";
 
+int startKbd(int argc, char *argv[]) { return 0; }
 
-int startKbd(int argc, char *argv[]) {
-return 0;
-}
-	
-int main(int argc, char *argv[]) {
-  MidiOutClient moc = {0};
-  moc.clientName = "kbd_midi";
-  moc.showKeyPressed = 0;
-  moc.velocity = 127;
-  moc.sendCc = 0;
+static int inputHasError(int argc, char *argv[]) {
+  gMoc.clientName = "kbd_midi";
+  gMoc.showKeyPressed = 0;
+  gMoc.velocity = 127;
+  gMoc.sendCc = 0;
   char *keys = NULL;
   char *values = NULL;
   if (argc < 3) {
@@ -45,39 +43,39 @@ int main(int argc, char *argv[]) {
   }
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--test") == 0) {
-      moc.showKeyPressed = 1;
+      gMoc.showKeyPressed = 1;
     } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
       keys = argv[++i];
       toUpperCase(keys); // map of keys to key codes has capital letters
     } else if (strcmp(argv[i], "--values") == 0 && i + 1 < argc) {
       values = argv[++i];
     } else if (strcmp(argv[i], "--client") == 0 && i + 1 < argc) {
-      moc.clientName = argv[++i];
+      gMoc.clientName = argv[++i];
     } else if (strcmp(argv[i], "--velocity") == 0 && i + 1 < argc) {
-      moc.velocity = atoi(argv[++i]);
-      if (moc.velocity < 1 || moc.velocity > 127) {
+      gMoc.velocity = atoi(argv[++i]);
+      if (gMoc.velocity < 1 || gMoc.velocity > 127) {
         fprintf(stderr, "Invalid MIDI velocity: %s\n", argv[i++]);
         return 1;
       }
     } else if (strcmp(argv[i], "--channel") == 0 && i + 1 < argc) {
-      moc.channel = atoi(argv[++i]);
-      if (moc.channel < 0 || moc.channel > 15) {
+      gMoc.channel = atoi(argv[++i]);
+      if (gMoc.channel < 0 || gMoc.channel > 15) {
         fprintf(stderr, "Invalid MIDI channel: %s\n", argv[i++]);
         return 1;
       }
     } else if (strcmp(argv[i], "--send-cc") == 0) {
-      moc.sendCc = 1;
+      gMoc.sendCc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
       fprintf(stderr, "%s", gHelpStr);
-      return 0;
+      return 1;
     } else {
       fprintf(stderr, "Unknown argument: %s\nFor help use: %s --help\n", argv[i], argv[0]);
       return 1;
     }
   }
 
-  if (checkInputClientExists(moc.clientName)) {
-    fprintf(stderr, "Quit because client already exists: %s\n", moc.clientName);
+  if (checkInputClientExists(gMoc.clientName)) {
+    fprintf(stderr, "Quit because client already exists: %s\n", gMoc.clientName);
     return 1;
   }
 
@@ -93,8 +91,23 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  if (parseKbdMaping(&moc, keys, values) < 0) {
+  if (parseKbdMaping(&gMoc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
+    return 1;
+  }
+  return 0;
+}
+
+void stopKbd() {
+  if (gKbdFd > 0) {
+    close(gKbdFd);
+  }
+  snd_seq_close(gMoc.seqHandle);
+  exit(0);
+}
+
+int main(int argc, char *argv[]) {
+  if (inputHasError()) {
     return 1;
   }
 
@@ -110,37 +123,32 @@ int main(int argc, char *argv[]) {
     return 102;
   }
 
-  for (int i = 0; i < moc.keyCount; i++) {
-    fprintf(stderr, "Key: %s, MIDI value: %d\n", moc.keyArr[i], moc.valArr[i]);
+  for (int i = 0; i < gMoc.keyCount; i++) {
+    fprintf(stderr, "Key: %s, MIDI value: %d\n", gMoc.keyArr[i], gMoc.valArr[i]);
   }
 
-  fprintf(stderr, "--velocity: %d\n", moc.velocity);
-  fprintf(stderr, "--channel: %d\n", moc.channel);
-  fprintf(stderr, "--send-cc: %d\n", moc.sendCc);
+  fprintf(stderr, "--velocity: %d\n", gMoc.velocity);
+  fprintf(stderr, "--channel: %d\n", gMoc.channel);
+  fprintf(stderr, "--send-cc: %d\n", gMoc.sendCc);
 
-  if (!openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) {
-    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.clientName);
+  if (!openMidiOutPort(&gMoc.seqHandle, &gMoc.portId, gMoc.clientName)) {
+    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", gMoc.clientName);
     return 103;
   }
 
-  printf("Starting MIDI messages processing\n");
-
-  while (1) {
-    char byte1 = 0;
-    char byte2 = 0;
-    int result = readKbd(moc, &byte1, &byte2, fd);
+  char byte1 = 0;
+  char byte2 = 0;
+  while (gKbdRun) {
+    int result = readKbd(gMoc, &byte1, &byte2, fd);
     if (result == -1) {
       break; // ESC key or error
     }
 
     if (result == 1) {
-      sendMidiEvent(moc, byte1, byte2);
+      sendMidiEvent(gMoc, byte1, byte2);
     }
   }
 
-  printf("Cleaning and closing...\n");
-  close(fd);
-  snd_seq_close(moc.seqHandle);
-
+  stopKbd();
   return 0;
 }
