@@ -3,5 +3,6 @@
 
 int startKbd(char *keys, char *values);
 void stopKbd();
+int version() { return 20260923};
 
 #endif
