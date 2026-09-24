@@ -5,7 +5,7 @@
 #include "MidiUtils.h"
 
 static int gRunKbd = 1;
-tatic ing gKbdFd = -1;
+static int gKbdFd = -1;
 
 MidiOutClient gMoc = {0};
 
@@ -81,13 +81,13 @@ static int inputHasError(int argc, char *argv[]) {
 
   if (keys == NULL) {
     fprintf(stderr, "Missing --keys argument\n");
-    fprintf(stdout, "Usage: sudo %s\n%s", argv[0], help);
+    fprintf(stderr, "%s", gHelpStr);
     return 1;
   }
 
   if (values == NULL) {
     fprintf(stderr, "Missing --values argument\n");
-    fprintf(stdout, "Usage: sudo %s\n%s", argv[0], help);
+    fprintf(stderr, "%s", gHelpStr);
     return 1;
   }
 
@@ -107,7 +107,7 @@ void stopKbd() {
 }
 
 int main(int argc, char *argv[]) {
-  if (inputHasError()) {
+  if (inputHasError(argc, argv)) {
     return 1;
   }
 
