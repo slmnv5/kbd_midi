@@ -4,7 +4,7 @@
 #include "KbdUtils.h"
 #include "MidiUtils.h"
 
-static int gRunKbd = 1;
+static int gKbdRun = 1;
 static int gKbdFd = -1;
 
 MidiOutClient gMoc = {0};
@@ -138,6 +138,7 @@ int main(int argc, char *argv[]) {
 
   char byte1 = 0;
   char byte2 = 0;
+  
   while (gKbdRun) {
     int result = readKbd(gMoc, &byte1, &byte2, fd);
     if (result == -1) {
