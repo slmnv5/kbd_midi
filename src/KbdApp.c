@@ -28,8 +28,6 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
                               "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-int startKbd(int argc, char *argv[]) { return 0; }
-
 static int inputHasError(int argc, char *argv[]) {
   gMoc.clientName = "kbd_midi";
   gMoc.showKeyPressed = 0;
@@ -138,7 +136,7 @@ int main(int argc, char *argv[]) {
 
   char byte1 = 0;
   char byte2 = 0;
-  
+
   while (gKbdRun) {
     int result = readKbd(gMoc, &byte1, &byte2, fd);
     if (result == -1) {
@@ -152,4 +150,14 @@ int main(int argc, char *argv[]) {
 
   stopKbd();
   return 0;
+}
+
+int startKbd(char *keys, char *values) {
+  char *argv[5];
+  argv[0] = "kbd_midi.bin";
+  argv[1] = "--keys";
+  argv[2] = keys;
+  argv[3] = "--values";
+  argv[4] = values;
+  return main(5, argv);
 }
