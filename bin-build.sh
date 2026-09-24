@@ -8,3 +8,5 @@ gcc  -O2 -Wall -fPIC ./src/KbdApp.c ./src/KbdUtils.c  ./src/MidiUtils.c  -o "$tr
 echo "built $trgt"
 cp -v "$trgt" ./../musiloop/mylib/
 
+./"$trgt"
+
