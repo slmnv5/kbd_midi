@@ -163,34 +163,30 @@ int main(int argc, char *argv[]) {
   stopKbd(&fd, &moc);
   return 0;
 }
-/*
 typedef struct {
   char* keys;
   char* values;
   int result;  
-} kbdStartArgs;
+} startArgs;
 
 void *kbdWorker(void *arg) {
-KbdStartArgs *argPtr = (KbdStartArgs *) arg;
+   startArgs *argPtr = (KbdStartArgs *) arg;
 
+}
+
+void startKbd(char * keys, char * values) {
+	
+  int argc = 7;
+  char* argv[7];
+  argv[0] = "kbd_midi_tsr";
+  argv[1] = "--keys";
+  argv[2] = keys;
+  argv[3] = "--values";
+  argv[4] = values;
+  argv[5] = "--client";
+  argv[6] = "kbd_midi_out";
   
-  kbdStartArgs.argc = sizeof(argv) / sizeof(char*)
-  bdStartArgs.argv[0] = "kbd_midi";
-  abdStartArgs.rgv[1] = "--keys";
-  abdStartArgs.rgv[2] = keys;
-  abdStartArgs.rgv[3] = "--values";
-  abdStartArgs.rgv[4] = values;
-
-    pthread_t thread_id;
-    if (pthread_create(&thread_id, NULL, runMain, &kbdStartArg) != 0) {
-        perror("Failed to create thread");
-        return 1;
-    }
-    pthread_detach(thread_id);
-
-
   return main(5, argv);
 }
 
 
-*/
