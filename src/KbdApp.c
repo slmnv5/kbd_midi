@@ -28,7 +28,8 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
                               "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int inputHasError(int argc, char *argv[]) {
+static int checkInput(int argc, char *argv[]) {
+  // returns zero on success
   gMoc.clientName = "kbd_midi";
   gMoc.showKeyPressed = 0;
   gMoc.velocity = 127;
@@ -93,6 +94,32 @@ static int inputHasError(int argc, char *argv[]) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;
   }
+
+  for (int i = 0; i < gMoc.keyCount; i++) {
+    fprintf(stderr, "Key: %s, MIDI value: %d\n", gMoc.keyArr[i], gMoc.valArr[i]);
+  }
+
+  fprintf(stderr, "--velocity: %d\n", gMoc.velocity);
+  fprintf(stderr, "--channel: %d\n", gMoc.channel);
+  fprintf(stderr, "--send-cc: %d\n", gMoc.sendCc);
+
+  return 0;
+}
+
+static int openKbd(int *fd) {
+  // returns zero on success
+
+  const char *devicePath = findKeyboardDevice();
+  if (devicePath == NULL) {
+    fprintf(stderr, "No keyboard device found\n");
+    return 101;
+  }
+
+  *fd = open(devicePath, O_RDONLY);
+  if (*fd == -1) {
+    fprintf(stderr, "Failed to open device: %s\n", devicePath);
+    return 102;
+  }
   return 0;
 }
 
@@ -105,29 +132,14 @@ void stopKbd() {
 }
 
 int main(int argc, char *argv[]) {
-  if (inputHasError(argc, argv)) {
-    return 1;
+  int err = 0;
+  if ((err = checkInput(argc, argv)) != 0) {
+    return err;
   }
 
-  const char *devicePath = findKeyboardDevice();
-  if (devicePath == NULL) {
-    fprintf(stderr, "No keyboard device found\n");
-    return 101;
+  if ((err = openKbd(&gKbdFd)) != 0) {
+    return err;
   }
-
-  int fd = open(devicePath, O_RDONLY);
-  if (fd == -1) {
-    fprintf(stderr, "Failed to open device: %s\n", devicePath);
-    return 102;
-  }
-
-  for (int i = 0; i < gMoc.keyCount; i++) {
-    fprintf(stderr, "Key: %s, MIDI value: %d\n", gMoc.keyArr[i], gMoc.valArr[i]);
-  }
-
-  fprintf(stderr, "--velocity: %d\n", gMoc.velocity);
-  fprintf(stderr, "--channel: %d\n", gMoc.channel);
-  fprintf(stderr, "--send-cc: %d\n", gMoc.sendCc);
 
   if (!openMidiOutPort(&gMoc.seqHandle, &gMoc.portId, gMoc.clientName)) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", gMoc.clientName);
@@ -138,7 +150,7 @@ int main(int argc, char *argv[]) {
   char byte2 = 0;
 
   while (gKbdRun) {
-    int result = readKbd(gMoc, &byte1, &byte2, fd);
+    int result = readKbd(gMoc, &byte1, &byte2, gKbdFd);
     if (result == -1) {
       break; // ESC key or error
     }
@@ -151,21 +163,16 @@ int main(int argc, char *argv[]) {
   stopKbd();
   return 0;
 }
-
+/*
 typedef struct {
-   int argc;
-  char *argv[5]; 
+  char* keys;
+  char* values;
   int result;  
-} KbdStartArrgs;
+} kbdStartArgs;
 
-void *runMain(void *arg) {
-KbdStartArgs *argPtr = (bdStartArgs *) arg;
-argPtr->result = main(argPtr->argc, argPtr->argv);
-return (void *) &argPtr->result;
-}
+void *kbdWorker(void *arg) {
+KbdStartArgs *argPtr = (KbdStartArgs *) arg;
 
-int startKbd(char *keys, char *values) {
-  KbdStartArgs kbdStartArgs;
   
   kbdStartArgs.argc = sizeof(argv) / sizeof(char*)
   bdStartArgs.argv[0] = "kbd_midi";
@@ -184,3 +191,6 @@ int startKbd(char *keys, char *values) {
 
   return main(5, argv);
 }
+
+
+*/
