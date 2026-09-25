@@ -139,9 +139,9 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if (!openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) {
+  if ((err = openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) != 0) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.clientName);
-    return 103;
+    return 1;
   }
 
   char byte1 = 0;

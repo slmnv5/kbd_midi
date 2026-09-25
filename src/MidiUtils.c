@@ -27,10 +27,10 @@ void sendMidiEvent(MidiOutClient moc, char byte1, char byte2) {
 }
 
 int openMidiOutPort(snd_seq_t **seqHandle, int *portId, const char *name) {
-
+  // returns zero on success
   if (snd_seq_open(seqHandle, "default", SND_SEQ_OPEN_OUTPUT, 0) < 0) {
     fprintf(stderr, "Error opening ALSA sequencer.\n");
-    return 0;
+    return 1;
   }
 
   snd_seq_set_client_name(*seqHandle, name);
@@ -42,14 +42,15 @@ int openMidiOutPort(snd_seq_t **seqHandle, int *portId, const char *name) {
   if (portId < 0) {
     fprintf(stderr, "Error creating MIDI port.\n");
     snd_seq_close(*seqHandle);
-    return 0;
+    return 1;
   }
 
-  printf("Created MIDI client: %s, client id: %d, port id: %d\n", name, snd_seq_client_id(*seqHandle), *portId);
-  return 1;
+  fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name, snd_seq_client_id(*seqHandle), *portId);
+  return 0;
 }
 
 int checkInputClientExists(const char *partOfName) {
+  // returns zero on success
   if (!partOfName)
     return 0;
 
