@@ -120,7 +120,7 @@ int parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
   return 0;
 }
 
-int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd) {
+int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
   struct input_event ev;
 
   ssize_t bytesRead = read(fd, &ev, sizeof(ev));
@@ -143,19 +143,19 @@ int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd) {
   }
 
   const char *keyName = getKeyName(ev.code);
-  for (int k = 0; k < moc.keyCount; k++) {
-    if (strcmp(moc.keyArr[k], keyName) != 0)
+  for (int k = 0; k < moc->keyCount; k++) {
+    if (strcmp(moc->keyArr[k], keyName) != 0)
       continue;
 
-    *byte1 = moc.valArr[k];
-    *byte2 = (ev.value == 1) ? moc.velocity : 0; // Press = velocity, Release = 0
+    *byte1 = moc->valArr[k];
+    *byte2 = (ev.value == 1) ? moc->velocity : 0; // Press = velocity, Release = 0
 
-    if (moc.showKeyPressed) {
+    if (moc->showKeyPressed) {
       fprintf(stdout, "Pressed key: %s, value: %d\n", keyName, *byte1);
     }
     return 1; // Successfully populated MIDI
   }
-  if (moc.showKeyPressed) {
+  if (moc->showKeyPressed) {
     fprintf(stdout, "Pressed key: %s, value: None\n", keyName);
   }
 

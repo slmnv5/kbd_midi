@@ -5,7 +5,6 @@
 #include "MidiUtils.h"
 
 static int gKbdRun = 1;
-static int gKbdFd = -1;
 
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "App. creates MIDI OUT port and sends MIDI command when\n"
@@ -26,12 +25,12 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
                               "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int checkInput(int argc, char *argv[]) {
+static int checkInput(int argc, char *argv[], MidiOutClient* moc) {
   // returns zero on success
-  gMoc.clientName = "kbd_midi";
-  gMoc.showKeyPressed = 0;
-  gMoc.velocity = 127;
-  gMoc.sendCc = 0;
+  moc->clientName = "kbd_midi";
+  moc->showKeyPressed = 0;
+  moc->velocity = 127;
+  moc->sendCc = 0;
   char *keys = NULL;
   char *values = NULL;
   if (argc < 3) {
@@ -40,28 +39,28 @@ static int checkInput(int argc, char *argv[]) {
   }
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--test") == 0) {
-      gMoc.showKeyPressed = 1;
+      moc->showKeyPressed = 1;
     } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
       keys = argv[++i];
       toUpperCase(keys); // map of keys to key codes has capital letters
     } else if (strcmp(argv[i], "--values") == 0 && i + 1 < argc) {
       values = argv[++i];
     } else if (strcmp(argv[i], "--client") == 0 && i + 1 < argc) {
-      gMoc.clientName = argv[++i];
+      moc->clientName = argv[++i];
     } else if (strcmp(argv[i], "--velocity") == 0 && i + 1 < argc) {
-      gMoc.velocity = atoi(argv[++i]);
-      if (gMoc.velocity < 1 || gMoc.velocity > 127) {
+      moc->velocity = atoi(argv[++i]);
+      if (moc->velocity < 1 || moc->velocity > 127) {
         fprintf(stderr, "Invalid MIDI velocity: %s\n", argv[i++]);
         return 1;
       }
     } else if (strcmp(argv[i], "--channel") == 0 && i + 1 < argc) {
-      gMoc.channel = atoi(argv[++i]);
-      if (gMoc.channel < 0 || gMoc.channel > 15) {
+      moc->channel = atoi(argv[++i]);
+      if (moc->channel < 0 || moc->channel > 15) {
         fprintf(stderr, "Invalid MIDI channel: %s\n", argv[i++]);
         return 1;
       }
     } else if (strcmp(argv[i], "--send-cc") == 0) {
-      gMoc.sendCc = 1;
+      moc->sendCc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
       fprintf(stderr, "%s", gHelpStr);
       return 1;
@@ -71,8 +70,8 @@ static int checkInput(int argc, char *argv[]) {
     }
   }
 
-  if (checkInputClientExists(gMoc.clientName)) {
-    fprintf(stderr, "Quit because client already exists: %s\n", gMoc.clientName);
+  if (checkInputClientExists(moc->clientName)) {
+    fprintf(stderr, "Quit because client already exists: %s\n", moc->clientName);
     return 1;
   }
 
@@ -88,18 +87,18 @@ static int checkInput(int argc, char *argv[]) {
     return 1;
   }
 
-  if (parseKbdMaping(&gMoc, keys, values) < 0) {
+  if (parseKbdMaping(moc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;
   }
 
-  for (int i = 0; i < gMoc.keyCount; i++) {
-    fprintf(stderr, "Key: %s, MIDI value: %d\n", gMoc.keyArr[i], gMoc.valArr[i]);
+  for (int i = 0; i < moc->keyCount; i++) {
+    fprintf(stderr, "Key: %s, MIDI value: %d\n", moc->keyArr[i], moc->valArr[i]);
   }
 
-  fprintf(stderr, "--velocity: %d\n", gMoc.velocity);
-  fprintf(stderr, "--channel: %d\n", gMoc.channel);
-  fprintf(stderr, "--send-cc: %d\n", gMoc.sendCc);
+  fprintf(stderr, "--velocity: %d\n", moc->velocity);
+  fprintf(stderr, "--channel: %d\n", moc->channel);
+  fprintf(stderr, "--send-cc: %d\n", moc->sendCc);
 
   return 0;
 }
@@ -138,12 +137,12 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if ((err = openKbd(&gKbdFd)) != 0) {
+  if ((err = openKbd(&fd)) != 0) {
     return err;
   }
 
   if (!openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) {
-    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", gMoc.clientName);
+    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.clientName);
     return 103;
   }
 
@@ -151,7 +150,7 @@ int main(int argc, char *argv[]) {
   char byte2 = 0;
 
   while (gKbdRun) {
-    int result = readKbd(gMoc, &byte1, &byte2, gKbdFd);
+    int result = readKbd(&moc, &byte1, &byte2, fd);
     if (result == -1) {
       break; // ESC key or error
     }

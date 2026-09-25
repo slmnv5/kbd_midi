@@ -31,7 +31,7 @@ void toUpperCase(char *str);
 void strip(char *str);
 int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim);
 int parseKbdMaping(MidiOutClient *moc, const char *noteKeys, const char *notes);
-int readKbd(MidiOutClient moc, char *byte1, char *byte2, int fd);
+int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd);
 
 const char *findKeyboardDevice();
 
