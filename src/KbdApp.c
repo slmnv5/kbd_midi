@@ -4,8 +4,6 @@
 #include "KbdUtils.h"
 #include "MidiUtils.h"
 
-static int gKbdRun = 1;
-
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "App. creates MIDI OUT port and sends MIDI command when\n"
                               "typing key is pressed or released\n"
@@ -25,7 +23,7 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
                               "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int checkInput(int argc, char *argv[], MidiOutClient* moc) {
+static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   // returns zero on success
   moc->clientName = "kbd_midi";
   moc->showKeyPressed = 0;
@@ -149,7 +147,7 @@ int main(int argc, char *argv[]) {
   char byte1 = 0;
   char byte2 = 0;
 
-  while (gKbdRun) {
+  while (1) {
     int result = readKbd(&moc, &byte1, &byte2, fd);
     if (result == -1) {
       break; // ESC key or error
@@ -163,21 +161,10 @@ int main(int argc, char *argv[]) {
   stopKbd(&fd, &moc);
   return 0;
 }
-typedef struct {
-  char* keys;
-  char* values;
-  int result;  
-} startArgs;
 
-void *kbdWorker(void *arg) {
-   startArgs *argPtr = (KbdStartArgs *) arg;
+void startKbd(char *keys, char *values) {
 
-}
-
-void startKbd(char * keys, char * values) {
-	
-  int argc = 7;
-  char* argv[7];
+  char *argv[7];
   argv[0] = "kbd_midi_tsr";
   argv[1] = "--keys";
   argv[2] = keys;
@@ -185,8 +172,6 @@ void startKbd(char * keys, char * values) {
   argv[4] = values;
   argv[5] = "--client";
   argv[6] = "kbd_midi_out";
-  
-  return main(5, argv);
+
+  main(7, argv);
 }
-
-
