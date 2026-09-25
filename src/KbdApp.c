@@ -7,8 +7,6 @@
 static int gKbdRun = 1;
 static int gKbdFd = -1;
 
-MidiOutClient gMoc = {0};
-
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "App. creates MIDI OUT port and sends MIDI command when\n"
                               "typing key is pressed or released\n"
@@ -112,28 +110,31 @@ static int openKbd(int *fd) {
   const char *devicePath = findKeyboardDevice();
   if (devicePath == NULL) {
     fprintf(stderr, "No keyboard device found\n");
-    return 101;
+    return 1;
   }
 
   *fd = open(devicePath, O_RDONLY);
   if (*fd == -1) {
     fprintf(stderr, "Failed to open device: %s\n", devicePath);
-    return 102;
+    return 1;
   }
   return 0;
 }
 
-void stopKbd() {
-  if (gKbdFd > 0) {
-    close(gKbdFd);
+void stopKbd(int *fd, MidiOutClient *moc) {
+  if (*fd > 0) {
+    close(*fd);
   }
-  snd_seq_close(gMoc.seqHandle);
+  snd_seq_close(moc->seqHandle);
   exit(0);
 }
 
 int main(int argc, char *argv[]) {
+
+  MidiOutClient moc = {0}; // struct to keep MIDI client
+  int fd;                  // kbd file descriptor
   int err = 0;
-  if ((err = checkInput(argc, argv)) != 0) {
+  if ((err = checkInput(argc, argv, &moc)) != 0) {
     return err;
   }
 
@@ -141,7 +142,7 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if (!openMidiOutPort(&gMoc.seqHandle, &gMoc.portId, gMoc.clientName)) {
+  if (!openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", gMoc.clientName);
     return 103;
   }
@@ -156,11 +157,11 @@ int main(int argc, char *argv[]) {
     }
 
     if (result == 1) {
-      sendMidiEvent(gMoc, byte1, byte2);
+      sendMidiEvent(moc, byte1, byte2);
     }
   }
 
-  stopKbd();
+  stopKbd(&fd, &moc);
   return 0;
 }
 /*
