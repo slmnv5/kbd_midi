@@ -4,7 +4,7 @@ clear
 rm -v *.bin *.so
 arch=$(uname -m)
 trgt="kbd_midi_${arch}.bin"
-gcc  -O2 -Wall -fPIC ./src/KbdApp.c ./src/KbdUtils.c  ./src/MidiUtils.c  -o "$trgt" -lasound
+gcc  -O2 -Wall ./src/KbdApp.c ./src/KbdUtils.c  ./src/MidiUtils.c  -o "$trgt" -lasound
 echo "built $trgt"
 cp -v "$trgt" ./../musiloop/mylib/
 
