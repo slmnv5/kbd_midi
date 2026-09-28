@@ -34,7 +34,6 @@ const char *findKeyboardDevice() {
     close(fd);
   }
   free(path);
-  fprintf(stderr, "No keyboard found\n");
   return NULL;
 }
 
