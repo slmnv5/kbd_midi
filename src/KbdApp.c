@@ -170,8 +170,6 @@ void startKbd(char *keys, char *values) {
   argv[2] = keys;
   argv[3] = "--values";
   argv[4] = values;
-  argv[5] = "--client";
-  argv[6] = "kbd_midi_out";
 
-  main(7, argv);
+  main(5, argv);
 }
