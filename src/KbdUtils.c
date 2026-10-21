@@ -37,37 +37,6 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim) {
-  int i = 0;
-  *count = 0;
-
-  while (str[i]) {
-    if (delim == str[i]) {
-      i++;
-      continue;
-    }
-    if (*count >= MAX_TOKEN_COUNT) {
-      fprintf(stderr, "splitByDelim() too many tokens\n");
-      return -1;
-    }
-    int j = 0;
-    while (str[i] && delim != str[i]) {
-      if (j >= MAX_TOKEN_LEN - 1) {
-        fprintf(stderr, "splitByDelim() too many chars in token\n");
-        return -1;
-      }
-      (*arr)[*count][j++] = str[i++]; // Safely copy and advance i
-    }
-
-    (*arr)[*count][j] = '\0';
-    (*count)++;
-  }
-  // strip spaces from token
-  for (int i = 0; i < *count; i++) {
-    strip((*arr)[i]);
-  }
-  return 0;
-}
 
 int parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
   if (splitByDelim(&moc->keyArr, &moc->valCount, values, ',') < 0) {
