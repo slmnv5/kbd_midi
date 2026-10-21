@@ -96,10 +96,16 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
+  if (&moc->values != &moc->keys) {
+   fprintf(stderr, "Keys and values have different sizes\n");
+    return 1;
+  }
+
   if (parseKbdMaping(moc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;
   }
+
 
   list_sview_reset_iterator(&moc->keys);
   while (list_sview_has_next(&moc->keys)) {
