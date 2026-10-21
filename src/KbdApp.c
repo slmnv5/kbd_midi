@@ -40,7 +40,6 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
       moc->showKeyPressed = 1;
     } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
       keys = argv[++i];
-      toUpperCase(keys); // map of keys to key codes has capital letters
     } else if (strcmp(argv[i], "--values") == 0 && i + 1 < argc) {
       values = argv[++i];
     } else if (strcmp(argv[i], "--client") == 0 && i + 1 < argc) {
@@ -102,9 +101,11 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
-  for (int i = 0; i < moc->keyCount; i++) {
-    fprintf(stderr, "Key: %s, MIDI value: %d\n", moc->keyArr[i], moc->valArr[i]);
+  list_sview_reset_iterator(&moc->keys);
+  while (list_sview_has_next(&moc->keys)) {
+
   }
+  
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);
   fprintf(stderr, "--channel: %d\n", moc->channel);
