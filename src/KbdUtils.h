@@ -2,16 +2,16 @@
 #ifndef BIGUTILS_H
 #define BIGUTILS_H
 
+#include "generic_list.h"
 #include "pch.h"
 #include "str_utils.h"
-#include "generic_list.h"
 
 #define MAX_TOKEN_COUNT 100
 #define MAX_TOKEN_LEN 64
 
 typedef struct {
-str_view_t key;
-int value;   
+  str_view_t key;
+  int value;
 } kv;
 
 DEFINE_LIST(kv, kv, sview_compare(a.key, b.key));

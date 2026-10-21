@@ -97,7 +97,7 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   }
 
   if (&moc->values != &moc->keys) {
-   fprintf(stderr, "Keys and values have different sizes\n");
+    fprintf(stderr, "Keys and values have different sizes\n");
     return 1;
   }
 
@@ -106,12 +106,9 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
-
   list_sview_reset_iterator(&moc->keys);
   while (list_sview_has_next(&moc->keys)) {
-
   }
-  
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);
   fprintf(stderr, "--channel: %d\n", moc->channel);
