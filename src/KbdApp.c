@@ -85,10 +85,16 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
-  str_view_t keys_str = str_view_from_c(keys, 512);
-  str_view_t values_str_= str_view_from_c(values, 512);
-  if (!sview_from_split(&moc->keys, keys_str, STR_VIEW_T(","))) {
-
+  str_view_t tmp;
+  tmp = str_view_from_c(keys, 512);
+  if (!sview_from_split(&moc->keys, tmp, STR_VIEW_T(","))) {
+    fprintf(stderr, "Failed to split keys: %s\n", keys);
+    return 1;
+  }
+  tmp = str_view_from_c(values, 512);
+  if (!sview_from_split(&moc->values, tmp, STR_VIEW_T(","))) {
+    fprintf(stderr, "Failed to split keys: %s\n", keys);
+    return 1;
   }
 
   if (parseKbdMaping(moc, keys, values) < 0) {

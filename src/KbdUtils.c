@@ -37,7 +37,6 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-
 int parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
   if (splitByDelim(&moc->keyArr, &moc->valCount, values, ',') < 0) {
     fprintf(stderr, "parseKbdMaping() fail to parse --values");

@@ -37,7 +37,8 @@ typedef struct {
 * @param max_scan The maximum number of bytes to safely scan looking for the null-terminator.
 */
 static inline str_view_t str_view_from_c(const char *c_str, size_t max_scan) {
-  if (!c_str) return (str_view_t){.data = NULL, .len = 0};
+  if (!c_str)
+    return (str_view_t){.data = NULL, .len = 0};
   size_t l = 0;
   while (l < max_scan && c_str[l] != '\0') {
     l++;
