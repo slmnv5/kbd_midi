@@ -2,9 +2,10 @@
 #ifndef BIGUTILS_H
 #define BIGUTILS_H
 
-#include "generic_list.h"
 #include "pch.h"
-#include "str_utils.h"
+#include "handy_lib_list.h"
+#include "handy_lib_str.h"
+
 
 #define MAX_TOKEN_COUNT 100
 #define MAX_TOKEN_LEN 64
