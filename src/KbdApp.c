@@ -85,6 +85,9 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
+  str_view_t keys_str = str_view_from_c(keys);
+  str_view_t values_str_= view_from_c(keys);
+  
   if (parseKbdMaping(moc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;
