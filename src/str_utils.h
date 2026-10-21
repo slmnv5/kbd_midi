@@ -96,7 +96,7 @@ str_view_t str_view_strip(str_view_t view);
 bool str_buf_append(str_buf_t *dest, str_view_t src);
 
 // need this specific list type for splitting strings into views
-DEFINE_LIST(str_view_t, sview, compare_sviews)
+DEFINE_LIST(str_view_t, sview, compare_sviews(a, b))
 
 /**
  * Splitting using generic list and string views.
