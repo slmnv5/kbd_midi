@@ -84,23 +84,30 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
-  str_view_t tmp;
-  tmp = str_view_from_c(keys, 512);
-  if (!sview_from_split(&moc->keys, tmp, STR_VIEW_T(","))) {
+  list_sview_t k_lst, v_lst;
+  if (!sview_from_split(&k_lst, str_view_from_c(keys, 512), STR_VIEW_T(","))) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
-  tmp = str_view_from_c(values, 512);
-  if (!sview_from_split(&moc->values, tmp, STR_VIEW_T(","))) {
+  
+  if (!sview_from_split(&v_lst, str_view_from_c(values, 512), STR_VIEW_T(","))) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
+  size_t k_size = list_sview_size(&k_lst);
+  size_t v_size = list_sview_size(&v_lst);
 
-  if (&moc->values != &moc->keys) {
+  if (k_size != v_size) {
     fprintf(stderr, "Keys and values have different sizes\n");
     return 1;
   }
-
+  for (int i = 0; i< k_size; i++) {
+    str_view_t k = list_sview_get_next(&k_lst);
+    str_view_t v1 = list_sview_get_next(&v_lst);
+    int v = atoi(v1.data);    
+    list_node_kv_t kv = {.key=k, .value=v};
+    list_kv_add(&moc->kv_list, kv) ;
+  }
   if (parseKbdMaping(moc, keys, values) < 0) {
     fprintf(stderr, "Failed to parse --keys and --values\n");
     return 1;

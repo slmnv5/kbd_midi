@@ -16,10 +16,9 @@ typedef struct {
 
 DEFINE_LIST(kv, kv, sview_compare(a.key, b.key));
 
+// keep key names and MIDI values 
 typedef struct {
-  list_sview_t keys;
-  list_sview_t values;
-  list_kv_t kv_map;
+  list_kv_t kv_list; //  generic list of key as str_view, value as int
 
   char showKeyPressed; // used in test mode
   char sendCc;
