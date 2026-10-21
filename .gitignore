@@ -3,5 +3,7 @@
 # But keep the .gitignore file itself
 !.gitignore  
 
-kbd_midi*
+/kbd_midi*
+/*.a
+
 

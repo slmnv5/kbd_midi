@@ -37,32 +37,6 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-void toUpperCase(char *str) {
-  while (*str) {
-    *str = toupper((unsigned char)*str);
-    str++;
-  }
-}
-
-void strip(char *str) {
-  if (!str)
-    return;
-
-  char *start = str;
-  while (isspace((unsigned char)*start))
-    start++;
-
-  char *end = start + strlen(start);
-
-  while (end > start && isspace((unsigned char)*(end - 1)))
-    end--;
-
-  *end = '\0';
-
-  if (start != str)
-    memmove(str, start, end - start + 1);
-}
-
 int splitByDelim(TokenArr *arr, int *count, const char *str, const char delim) {
   int i = 0;
   *count = 0;
