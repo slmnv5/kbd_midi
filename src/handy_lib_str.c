@@ -7,5 +7,3 @@
 #include "handy_lib_str.h"
 
 #endif // HANDY_LIB_STR_IMPLEMENTATION
-
-

@@ -65,7 +65,7 @@ int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
   list_kv_reset_iterator(&moc->list_kv);
   while(list_kv_has_next) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    if (strncmp(kv.key.data, key_name, ) != 0)
+    if (strncmp(kv.key.data, key_name, kv.key.) != 0)
       continue;
 
   }

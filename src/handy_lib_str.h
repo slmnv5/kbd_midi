@@ -31,7 +31,6 @@ typedef struct {
 
 #define STR_BUF_T(size) ((str_buf_t){.data = (char[size]){0}, .len = 0, .capacity = size})
 
-
 /**
 
 * Safely creates a str_view_t from a raw C string using a bounded scan to avoid crashes.
@@ -88,10 +87,6 @@ bool str_buf_append(str_buf_t *dest, str_view_t src);
  * Return count of string views in array. -1 if error (e.g., invalid list pointer).
  */
 int str_view_array_fill(str_view_t *arr, size_t arr_size, str_view_t input, str_view_t delim);
-
-
-#include <stdbool.h>
-#include <string.h>
 
 /**
  * Returns true if equal.
@@ -256,16 +251,15 @@ int str_view_array_fill(str_view_t *arr, size_t arr_size, str_view_t input, str_
 }
 
 bool str_view_eq_cstr(str_view_t view, const char *cstr) {
-    if (cstr == NULL) {
-        return false;
-    }
-  
-    if (view.len != strlen(cstr)) {
-        return false;
-    }
-    
-    return memcmp(view.data, cstr, view.len) == 0;
-}
+  if (cstr == NULL) {
+    return false;
+  }
 
+  if (view.len != strlen(cstr)) {
+    return false;
+  }
+
+  return memcmp(view.data, cstr, view.len) == 0;
+}
 
 #endif // HANDY_LIB_STR_IMPLEMETATION
