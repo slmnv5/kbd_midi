@@ -37,8 +37,6 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-
-
 int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
   struct input_event ev;
 
@@ -61,29 +59,24 @@ int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
     return -1;
   }
 
-  const char *key_name = getKeyName(ev.code);  
+  const char *key_name = getKeyName(ev.code);
   list_kv_reset_iterator(&moc->list_kv);
-  while(list_kv_has_next) {
+  while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    if (strncmp(kv.key.data, key_name, kv.key.) != 0)
+    if (!str_view_eq_cstr(kv.key, key_name))
       continue;
 
-  }
-  for (int k = 0; k < moc->list_kv.size; k++) {
-    
-    if (strcmp(moc->keyArr[k], keyName) != 0)
-      continue;
-
-    *byte1 = moc->valArr[k];
+    *byte1 = kv.value;
     *byte2 = (ev.value == 1) ? moc->velocity : 0; // Press = velocity, Release = 0
 
     if (moc->showKeyPressed) {
-      fprintf(stdout, "Pressed key: %s, value: %d\n", keyName, *byte1);
+      fprintf(stdout, "Pressed key: %s, value: %d\n", key_name, *byte1);
     }
     return 1; // Successfully populated MIDI
   }
+
   if (moc->showKeyPressed) {
-    fprintf(stdout, "Pressed key: %s, value: None\n", keyName);
+    fprintf(stdout, "Pressed key: %s, value: None\n", key_name);
   }
 
   return 0; // no key mapping

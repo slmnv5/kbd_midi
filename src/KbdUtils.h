@@ -2,10 +2,9 @@
 #ifndef KBD_UTILS_H
 #define KBD_UTILS_H
 
-#include "pch.h"
 #include "handy_lib_list.h"
 #include "handy_lib_str.h"
-
+#include "pch.h"
 
 #define MAX_TOKEN_COUNT 100
 #define MAX_TOKEN_LEN 64
@@ -15,10 +14,9 @@ typedef struct {
   int value;
 } kv_t;
 
-
 DEFINE_LIST(kv_t, kv, (compare_str_view(a.key, b.key)));
 
-// keep key names and MIDI values 
+// keep key names and MIDI values
 typedef struct {
   list_kv_t list_kv; //  generic list of key as str_view, value as int
 
