@@ -84,26 +84,28 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     return 1;
   }
 
-  list_sview_t k_lst, v_lst;
-  if (!sview_from_split(&k_lst, str_view_from_c(keys, 512), STR_VIEW_T(","))) {
+  const size_t max_arr_size = 32;
+  str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
+  
+  int k_size = str_view_array_fill(&k_arr, max_arr_size, str_view_from_c(keys, 512), STR_VIEW_T(","));
+  if (k_size<0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
   
-  if (!sview_from_split(&v_lst, str_view_from_c(values, 512), STR_VIEW_T(","))) {
-    fprintf(stderr, "Failed to split keys: %s\n", keys);
+  int v_size = str_view_array_fill(&v_arr, max_arr_size, str_view_from_c(values, 512), STR_VIEW_T(","));
+  if (v_size<0) {
+    fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;
   }
-  size_t k_size = list_sview_size(&k_lst);
-  size_t v_size = list_sview_size(&v_lst);
-
+  
   if (k_size != v_size) {
     fprintf(stderr, "Keys and values have different sizes\n");
     return 1;
   }
   for (int i = 0; i< k_size; i++) {
-    str_view_t k = list_sview_get_next(&k_lst);
-    str_view_t v1 = list_sview_get_next(&v_lst);
+    str_view_t k = k_arr[i];
+    str_view_t v1 = v_arr[i];
     int v = atoi(v1.data);    
     list_node_kv_t kv = {.key=k, .value=v};
     list_kv_add(&moc->kv_list, kv) ;
