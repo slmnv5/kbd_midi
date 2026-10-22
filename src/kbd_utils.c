@@ -1,5 +1,5 @@
-#include "KbdUtils.h"
-#include "KbdCodes.h"
+#include "kbd_utils.h"
+#include "Kbd_codes.h"
 
 #define BITS_PER_LONG (8 * sizeof(long))
 #define NBITS(x) ((((x)-1) / BITS_PER_LONG) + 1)

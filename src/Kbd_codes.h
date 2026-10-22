@@ -1,6 +1,6 @@
 
-#ifndef KBDUTILS_H
-#define KBDUTILS_H
+#ifndef KBD_CODES_H
+#define KBD_CODES_H
 
 #include "pch.h"
 #include <linux/input.h>
@@ -116,4 +116,4 @@ static inline const char *getKeyName(int code) {
   }
   return NULL;
 }
-#endif
+#endif //KBD_CODES_H

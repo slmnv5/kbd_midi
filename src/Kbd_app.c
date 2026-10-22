@@ -1,8 +1,8 @@
 
 
-#include "KbdApp.h"
-#include "KbdUtils.h"
-#include "MidiUtils.h"
+#include "kbd_app.h"
+#include "kbd_utils.h"
+#include "midi_utils.h"
 #include "handy_lib_str.h"
 
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
