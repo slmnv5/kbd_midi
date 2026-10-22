@@ -130,7 +130,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
 static int openKbd(int *fd) {
   // returns zero on success
 
-  const char *devicePath = findKeyboardDevice();
+  const char *devicePath = find_keyboard_device();
   if (devicePath == NULL) {
     fprintf(stderr, "No keyboard device found\n");
     return 1;

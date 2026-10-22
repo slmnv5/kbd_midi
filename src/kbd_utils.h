@@ -32,8 +32,8 @@ typedef struct {
 
 } client_info_t;
 
-int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd);
+int readKbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
-const char *findKeyboardDevice();
+const char *find_keyboard_device();
 
 #endif //KBD_UTILS_H

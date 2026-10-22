@@ -9,7 +9,7 @@
 #define IS_SET(bit, array) ((array[LONG(bit)] >> OFF(bit)) & 1)
 #define BUF_SIZE 256
 
-const char *findKeyboardDevice() {
+const char *find_keyboard_device() {
   char *path = malloc(BUF_SIZE);
   char name[BUF_SIZE] = "Unknown";
   unsigned long bitmask[NBITS(KEY_MAX)];
