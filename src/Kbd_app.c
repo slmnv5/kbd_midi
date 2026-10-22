@@ -26,8 +26,8 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
 
 static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   // returns zero on success
-  moc->clientName = "kbd_midi";
-  moc->showKeyPressed = 0;
+  moc->client_name = "kbd_midi";
+  moc->show_key_pressed = 0;
   moc->velocity = 127;
   moc->sendCc = 0;
   char *keys = NULL;
@@ -38,13 +38,13 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   }
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--test") == 0) {
-      moc->showKeyPressed = 1;
+      moc->show_key_pressed = 1;
     } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
       keys = argv[++i];
     } else if (strcmp(argv[i], "--values") == 0 && i + 1 < argc) {
       values = argv[++i];
     } else if (strcmp(argv[i], "--client") == 0 && i + 1 < argc) {
-      moc->clientName = argv[++i];
+      moc->client_name = argv[++i];
     } else if (strcmp(argv[i], "--velocity") == 0 && i + 1 < argc) {
       moc->velocity = atoi(argv[++i]);
       if (moc->velocity < 1 || moc->velocity > 127) {
@@ -68,8 +68,8 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
     }
   }
 
-  if (checkInputClientExists(moc->clientName)) {
-    fprintf(stderr, "Quit because client already exists: %s\n", moc->clientName);
+  if (checkInputClientExists(moc->client_name)) {
+    fprintf(stderr, "Quit because client already exists: %s\n", moc->client_name);
     return 1;
   }
 
@@ -165,8 +165,8 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if ((err = openMidiOutPort(&moc.seqHandle, &moc.portId, moc.clientName)) != 0) {
-    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.clientName);
+  if ((err = openMidiOutPort(&moc.seqHandle, &moc.portId, moc.client_name)) != 0) {
+    fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.client_name);
     return 1;
   }
 

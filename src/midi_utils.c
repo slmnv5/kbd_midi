@@ -69,9 +69,9 @@ int checkInputClientExists(const char *partOfName) {
   snd_seq_client_info_set_client(clientInfo, -1);
 
   while (snd_seq_query_next_client(seqHandle, clientInfo) >= 0) {
-    const char *clientName = snd_seq_client_info_get_name(clientInfo);
+    const char *client_name = snd_seq_client_info_get_name(clientInfo);
 
-    if (clientName && strstr(clientName, partOfName) != NULL) {
+    if (client_name && strstr(client_name, partOfName) != NULL) {
       int clientId = snd_seq_client_info_get_client(clientInfo);
       // Client matched the name, query its internal ports.
       snd_seq_port_info_set_client(portInfo, clientId);

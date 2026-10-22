@@ -69,13 +69,13 @@ int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
     *byte1 = kv.value;
     *byte2 = (ev.value == 1) ? moc->velocity : 0; // Press = velocity, Release = 0
 
-    if (moc->showKeyPressed) {
+    if (moc->show_key_pressed) {
       fprintf(stdout, "Pressed key: %s, value: %d\n", key_name, *byte1);
     }
     return 1; // Successfully populated MIDI
   }
 
-  if (moc->showKeyPressed) {
+  if (moc->show_key_pressed) {
     fprintf(stdout, "Pressed key: %s, value: None\n", key_name);
   }
 

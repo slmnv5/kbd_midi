@@ -20,12 +20,12 @@ DEFINE_LIST(kv_t, kv, (compare_str_view(a.key, b.key)));
 typedef struct {
   list_kv_t list_kv; //  generic list of key as str_view, value as int
 
-  char showKeyPressed; // used in test mode
+  char show_key_pressed; // used in test mode
   char sendCc;
   char channel; // MIDI channel to create
   char velocity;
 
-  char *clientName; // MIDI client to create
+  char *client_name; // MIDI client to create
 
   snd_seq_t *seqHandle;
   int portId;
