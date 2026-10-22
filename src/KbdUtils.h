@@ -1,6 +1,6 @@
 
-#ifndef BIGUTILS_H
-#define BIGUTILS_H
+#ifndef KBD_UTILS_H
+#define KBD_UTILS_H
 
 #include "pch.h"
 #include "handy_lib_list.h"
@@ -13,17 +13,14 @@
 typedef struct {
   str_view_t key;
   int value;
-} kv;
+} kv_t;
 
-static inline int kv_compare(a, b) {
-    if a.key.
-}
 
-DEFINE_LIST(kv, kv, compare_str_view(a.key, b.key));
+DEFINE_LIST(kv_t, kv, (compare_str_view(a.key, b.key)));
 
 // keep key names and MIDI values 
 typedef struct {
-  list_kv_t kv_list; //  generic list of key as str_view, value as int
+  list_kv_t list_kv; //  generic list of key as str_view, value as int
 
   char showKeyPressed; // used in test mode
   char sendCc;
@@ -37,9 +34,8 @@ typedef struct {
 
 } MidiOutClient;
 
-int parseKbdMaping(MidiOutClient *moc, const char *noteKeys, const char *notes);
 int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd);
 
 const char *findKeyboardDevice();
 
-#endif
+#endif //KBD_UTILS_H

@@ -3,6 +3,7 @@
 #include "KbdApp.h"
 #include "KbdUtils.h"
 #include "MidiUtils.h"
+#include "handy_lib_str.h"
 
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "App. creates MIDI OUT port and sends MIDI command when\n"
@@ -87,13 +88,13 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
   
-  int k_size = str_view_array_fill(&k_arr, max_arr_size, str_view_from_c(keys, 512), STR_VIEW_T(","));
+  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view_from_c(keys, 512), STR_VIEW_T(","));
   if (k_size<0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
   
-  int v_size = str_view_array_fill(&v_arr, max_arr_size, str_view_from_c(values, 512), STR_VIEW_T(","));
+  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view_from_c(values, 512), STR_VIEW_T(","));
   if (v_size<0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;
@@ -106,17 +107,18 @@ static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
   for (int i = 0; i< k_size; i++) {
     str_view_t k = k_arr[i];
     str_view_t v1 = v_arr[i];
-    int v = atoi(v1.data);    
-    list_node_kv_t kv = {.key=k, .value=v};
-    list_kv_add(&moc->kv_list, kv) ;
+    int v = atoi(v1.data);  
+    kv_t kv = (kv_t) {.key=k, .value=v}; 
+    list_kv_add(&moc->list_kv, kv) ;
   }
-  if (parseKbdMaping(moc, keys, values) < 0) {
-    fprintf(stderr, "Failed to parse --keys and --values\n");
-    return 1;
-  }
+  
 
-  list_sview_reset_iterator(&moc->keys);
-  while (list_sview_has_next(&moc->keys)) {
+  list_kv_reset_iterator(&moc->list_kv);
+  while (list_kv_has_next(&moc->list_kv)) {
+    kv_t kv = list_kv_get_next(&moc->list_kv);
+    str_buf_t buf = STR_BUF_T(32);
+    str_buf_append(&buf, kv.key);
+    fprintf(stderr, "key: %s, value: %d\n", buf.data, kv.value);    
   }
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);

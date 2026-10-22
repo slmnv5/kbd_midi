@@ -7,15 +7,15 @@
 #define BIT(x) (1UL << OFF(x))
 #define LONG(x) ((x) / BITS_PER_LONG)
 #define IS_SET(bit, array) ((array[LONG(bit)] >> OFF(bit)) & 1)
-#define BUFF_SIZE 256
+#define BUF_SIZE 256
 
 const char *findKeyboardDevice() {
-  char *path = malloc(BUFF_SIZE);
-  char name[BUFF_SIZE] = "Unknown";
+  char *path = malloc(BUF_SIZE);
+  char name[BUF_SIZE] = "Unknown";
   unsigned long bitmask[NBITS(KEY_MAX)];
 
   for (int i = 0; i < 32; i++) {
-    snprintf(path, BUFF_SIZE, "/dev/input/event%d", i);
+    snprintf(path, BUF_SIZE, "/dev/input/event%d", i);
 
     int fd = open(path, O_RDONLY | O_NONBLOCK);
     if (fd < 0) {
@@ -37,29 +37,7 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-int parseKbdMaping(MidiOutClient *moc, const char *keys, const char *values) {
-  if (splitByDelim(&moc->keyArr, &moc->valCount, values, ',') < 0) {
-    fprintf(stderr, "parseKbdMaping() fail to parse --values");
-    return -1;
-  }
-  for (int i = 0; i < moc->valCount; i++) {
-    moc->valArr[i] = atoi(moc->keyArr[i]);
-    if (moc->valArr[i] < 0 || moc->valArr[i] > 127) {
-      fprintf(stderr, "parseKbdMaping() value not in range [1..127]: %s\n", moc->keyArr[i]);
-      return -1;
-    }
-  }
 
-  if (splitByDelim(&moc->keyArr, &moc->keyCount, keys, ',') < 0) {
-    fprintf(stderr, "parseKbdMaping() fail to parse --keys");
-    return -1;
-  }
-  if (moc->keyCount != moc->valCount) {
-    fprintf(stderr, "parseKbdMaping() count of --keys and --values: %d != %d\n", moc->keyCount, moc->valCount);
-    return -1;
-  }
-  return 0;
-}
 
 int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
   struct input_event ev;
