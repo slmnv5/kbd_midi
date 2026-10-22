@@ -2,8 +2,8 @@
 #ifndef KBD_UTILS_H
 #define KBD_UTILS_H
 
-#include "handy_lib_list.h"
-#include "handy_lib_str.h"
+#include "handy_list.h"
+#include "handy_string.h"
 #include "pch.h"
 
 #define MAX_TOKEN_COUNT 100
