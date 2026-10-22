@@ -3,6 +3,6 @@
 
 void startKbd(char *keys, char *values);
 void stopKbd();
-int version() { return 20260923; };
+int version() { return 20261021; };
 
 #endif //KBD_APP_H
