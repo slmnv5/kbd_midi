@@ -37,7 +37,7 @@ const char *findKeyboardDevice() {
   return NULL;
 }
 
-int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
+int readKbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   struct input_event ev;
 
   ssize_t bytesRead = read(fd, &ev, sizeof(ev));

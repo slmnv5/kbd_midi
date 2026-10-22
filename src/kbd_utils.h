@@ -30,7 +30,7 @@ typedef struct {
   snd_seq_t *seqHandle;
   int portId;
 
-} MidiOutClient;
+} client_info_t;
 
 int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd);
 

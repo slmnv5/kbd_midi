@@ -1,9 +1,9 @@
 
 
 #include "kbd_app.h"
+#include "handy_lib_str.h"
 #include "kbd_utils.h"
 #include "midi_utils.h"
-#include "handy_lib_str.h"
 
 static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "App. creates MIDI OUT port and sends MIDI command when\n"
@@ -24,7 +24,7 @@ static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
                               "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
                               "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int checkInput(int argc, char *argv[], MidiOutClient *moc) {
+static int checkInput(int argc, char *argv[], client_info_t *moc) {
   // returns zero on success
   moc->client_name = "kbd_midi";
   moc->show_key_pressed = 0;
@@ -144,7 +144,7 @@ static int openKbd(int *fd) {
   return 0;
 }
 
-void stopKbd(int *fd, MidiOutClient *moc) {
+void stopKbd(int *fd, client_info_t *moc) {
   if (*fd > 0) {
     close(*fd);
   }
@@ -154,7 +154,7 @@ void stopKbd(int *fd, MidiOutClient *moc) {
 
 int main(int argc, char *argv[]) {
 
-  MidiOutClient moc = {0}; // struct to keep MIDI client
+  client_info_t moc = {0}; // struct to keep MIDI client
   int fd;                  // kbd file descriptor
   int err = 0;
   if ((err = checkInput(argc, argv, &moc)) != 0) {

@@ -1,4 +1,4 @@
-#include "MidiUtils.h"
+#include "midi_utils.h"
 #include <alloca.h>
 
 // Fallback if compilation environment has an older version of ALSA
@@ -6,7 +6,7 @@
 #define SND_SEQ_PORT_CAP_INACTIVE (1 << 8)
 #endif
 
-void sendMidiEvent(MidiOutClient moc, char byte1, char byte2) {
+void sendMidiEvent(client_info_t moc, char byte1, char byte2) {
   snd_seq_event_t ev;
   snd_seq_ev_clear(&ev);
 
