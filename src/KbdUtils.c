@@ -61,8 +61,16 @@ int readKbd(MidiOutClient *moc, char *byte1, char *byte2, int fd) {
     return -1;
   }
 
-  const char *keyName = getKeyName(ev.code);
-  for (int k = 0; k < moc->keyCount; k++) {
+  const char *key_name = getKeyName(ev.code);  
+  list_kv_reset_iterator(&moc->list_kv);
+  while(list_kv_has_next) {
+    kv_t kv = list_kv_get_next(&moc->list_kv);
+    if (strncmp(kv.key.data, key_name, ) != 0)
+      continue;
+
+  }
+  for (int k = 0; k < moc->list_kv.size; k++) {
+    
     if (strcmp(moc->keyArr[k], keyName) != 0)
       continue;
 
