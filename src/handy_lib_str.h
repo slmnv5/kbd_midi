@@ -38,9 +38,9 @@ typedef struct {
 str_view_t str_view_from_c(const char *c_str, size_t max_scan);
 
 /**
- * Comparator function used by the generic list library.
+ * Comparator function.
  */
-int compare_sviews(str_view_t a, str_view_t b);
+int compare_str_view(str_view_t a, str_view_t b);
 
 /**
 
@@ -101,7 +101,7 @@ str_view_t str_view_from_c(const char *c_str, size_t max_scan) {
   return (str_view_t){.data = c_str, .len = l};
 }
 
-int compare_sviews(str_view_t a, str_view_t b) {
+int compare_str_view(str_view_t a, str_view_t b) {
   if (a.len != b.len) {
     return (a.len < b.len) ? -1 : 1;
   }
