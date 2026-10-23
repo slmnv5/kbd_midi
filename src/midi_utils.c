@@ -85,11 +85,11 @@ int check_input_client_exists(const char *partOfName) {
       snd_seq_port_info_set_port(port_info, -1);
 
       while (snd_seq_query_next_port(seq_handle, port_info) >= 0) {
-        unsigned int portCapabilities = snd_seq_port_info_get_capability(port_info);
+        unsigned int poer_capabilities = snd_seq_port_info_get_capability(port_info);
         unsigned int portType = snd_seq_port_info_get_type(port_info);
 
         // Verify port emits MIDI, verify it's a hardware
-        if ((portCapabilities & SND_SEQ_PORT_CAP_READ) && (portCapabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
+        if ((poer_capabilities & SND_SEQ_PORT_CAP_READ) && (poer_capabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
             !(portType & SND_SEQ_PORT_CAP_INACTIVE)) {
           is_fount = 1;
           break;
