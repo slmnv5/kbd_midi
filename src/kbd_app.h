@@ -3,9 +3,9 @@
 
 // --- Symbol Visibility Macros ---
 #if defined _WIN32 || defined __CYGWIN__
-  #define DLL_PUBLIC __declspec(dllexport)
+#define DLL_PUBLIC __declspec(dllexport)
 #else
-    #define DLL_PUBLIC __attribute__ ((visibility ("default")))
+#define DLL_PUBLIC __attribute__((visibility("default")))
 #endif
 
 DLL_PUBLIC void startKbd(char *keys, char *values);

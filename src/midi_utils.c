@@ -2,10 +2,8 @@
 
 #include <alsa/asoundlib.h>
 
-
-
-#include "midi_utils.h"
 #include "handy_string.h"
+#include "midi_utils.h"
 //#include <alloca.h>
 //#include <alsa/seqmid.h>
 //#include <alsa/asoundlib.h>
@@ -31,30 +29,30 @@ void send_midi_event(client_info_t moc, char byte1, char byte2) {
   snd_seq_ev_set_source(&ev, moc.portId);
   snd_seq_ev_set_subs(&ev);
   snd_seq_ev_set_direct(&ev);
-  snd_seq_event_output(moc.seqHandle, &ev);
-  snd_seq_drain_output(moc.seqHandle);
+  snd_seq_event_output(moc.seq_handle, &ev);
+  snd_seq_drain_output(moc.seq_handle);
 }
 
-int open_midi_out_port(snd_seq_t **seqHandle, int *portId, const char *name) {
+int open_midi_out_port(snd_seq_t **seq_handle, int *portId, const char *name) {
   // returns zero on success
-  if (snd_seq_open(seqHandle, "default", SND_SEQ_OPEN_OUTPUT, 0) < 0) {
+  if (snd_seq_open(seq_handle, "default", SND_SEQ_OPEN_OUTPUT, 0) < 0) {
     fprintf(stderr, "Error opening ALSA sequencer.\n");
     return 1;
   }
 
-  snd_seq_set_client_name(*seqHandle, name);
+  snd_seq_set_client_name(*seq_handle, name);
 
   //  Create a port for writing MIDI IN for external devices
-  *portId = snd_seq_create_simple_port(*seqHandle, "out", SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
+  *portId = snd_seq_create_simple_port(*seq_handle, "out", SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
                                        SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SOFTWARE);
 
   if (portId < 0) {
     fprintf(stderr, "Error creating MIDI port.\n");
-    snd_seq_close(*seqHandle);
+    snd_seq_close(*seq_handle);
     return 1;
   }
 
-  fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name, snd_seq_client_id(*seqHandle), *portId);
+  fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name, snd_seq_client_id(*seq_handle), *portId);
   return 0;
 }
 
@@ -63,12 +61,12 @@ int check_input_client_exists(const char *partOfName) {
   if (!partOfName)
     return 0;
 
-  snd_seq_t *seqHandle;
+  snd_seq_t *seq_handle;
   snd_seq_client_info_t *clientInfo;
   snd_seq_port_info_t *portInfo;
-  int isFound = 0;
+  int is_fount = 0;
 
-  if (snd_seq_open(&seqHandle, "default", SND_SEQ_OPEN_DUPLEX, 0) < 0) {
+  if (snd_seq_open(&seq_handle, "default", SND_SEQ_OPEN_DUPLEX, 0) < 0) {
     return -1;
   }
 
@@ -77,32 +75,32 @@ int check_input_client_exists(const char *partOfName) {
 
   snd_seq_client_info_set_client(clientInfo, -1);
 
-  while (snd_seq_query_next_client(seqHandle, clientInfo) >= 0) {
+  while (snd_seq_query_next_client(seq_handle, clientInfo) >= 0) {
     const char *client_name = snd_seq_client_info_get_name(clientInfo);
 
     if (client_name && strstr(client_name, partOfName) != NULL) {
-      int clientId = snd_seq_client_info_get_client(clientInfo);
+      int client_id = snd_seq_client_info_get_client(clientInfo);
       // Client matched the name, query its internal ports.
-      snd_seq_port_info_set_client(portInfo, clientId);
+      snd_seq_port_info_set_client(portInfo, client_id);
       snd_seq_port_info_set_port(portInfo, -1);
 
-      while (snd_seq_query_next_port(seqHandle, portInfo) >= 0) {
+      while (snd_seq_query_next_port(seq_handle, portInfo) >= 0) {
         unsigned int portCapabilities = snd_seq_port_info_get_capability(portInfo);
         unsigned int portType = snd_seq_port_info_get_type(portInfo);
 
         // Verify port emits MIDI, verify it's a hardware
         if ((portCapabilities & SND_SEQ_PORT_CAP_READ) && (portCapabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
             !(portType & SND_SEQ_PORT_CAP_INACTIVE)) {
-          isFound = 1;
+          is_fount = 1;
           break;
         }
       }
     }
-    if (isFound) {
+    if (is_fount) {
       break;
     }
   }
 
-  snd_seq_close(seqHandle);
-  return isFound;
+  snd_seq_close(seq_handle);
+  return is_fount;
 }

@@ -148,7 +148,7 @@ void stopKbd(int *fd, client_info_t *moc) {
   if (*fd > 0) {
     close(*fd);
   }
-  snd_seq_close(moc->seqHandle);
+  snd_seq_close(moc->seq_handle);
   exit(0);
 }
 
@@ -165,7 +165,7 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if ((err = open_midi_out_port(&moc.seqHandle, &moc.portId, moc.client_name)) != 0) {
+  if ((err = open_midi_out_port(&moc.seq_handle, &moc.portId, moc.client_name)) != 0) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.client_name);
     return 1;
   }

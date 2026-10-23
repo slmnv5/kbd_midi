@@ -3,8 +3,8 @@
 #define KBD_UTILS_H
 
 #define _GNU_SOURCE
-#include <alsa/asoundlib.h>
 #include "kbd_utils.h"
+#include <alsa/asoundlib.h>
 
 #include "handy_list.h"
 #include "handy_string.h"
@@ -30,7 +30,7 @@ typedef struct {
 
   char *client_name; // MIDI client to create
 
-  snd_seq_t *seqHandle;
+  snd_seq_t *seq_handle;
   int portId;
 
 } client_info_t;
