@@ -62,7 +62,7 @@ int check_input_client_exists(const char *partOfName) {
     return 0;
 
   snd_seq_t *seq_handle;
-  snd_seq_client_info_t *clientInfo;
+  snd_seq_client_info_t *client_info;
   snd_seq_port_info_t *portInfo;
   int is_fount = 0;
 
@@ -70,16 +70,16 @@ int check_input_client_exists(const char *partOfName) {
     return -1;
   }
 
-  snd_seq_client_info_alloca(&clientInfo);
+  snd_seq_client_info_alloca(&client_info);
   snd_seq_port_info_alloca(&portInfo);
 
-  snd_seq_client_info_set_client(clientInfo, -1);
+  snd_seq_client_info_set_client(client_info, -1);
 
-  while (snd_seq_query_next_client(seq_handle, clientInfo) >= 0) {
-    const char *client_name = snd_seq_client_info_get_name(clientInfo);
+  while (snd_seq_query_next_client(seq_handle, client_info) >= 0) {
+    const char *client_name = snd_seq_client_info_get_name(client_info);
 
     if (client_name && strstr(client_name, partOfName) != NULL) {
-      int client_id = snd_seq_client_info_get_client(clientInfo);
+      int client_id = snd_seq_client_info_get_client(client_info);
       // Client matched the name, query its internal ports.
       snd_seq_port_info_set_client(portInfo, client_id);
       snd_seq_port_info_set_port(portInfo, -1);
