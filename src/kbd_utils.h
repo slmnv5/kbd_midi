@@ -35,7 +35,7 @@ typedef struct {
 
 } client_info_t;
 
-int readKbd(client_info_t *moc, char *byte1, char *byte2, int fd);
+int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
 const char *find_keyboard_device();
 

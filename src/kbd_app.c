@@ -174,7 +174,7 @@ int main(int argc, char *argv[]) {
   char byte2 = 0;
 
   while (1) {
-    int result = readKbd(&moc, &byte1, &byte2, fd);
+    int result = read_kbd(&moc, &byte1, &byte2, fd);
     if (result == -1) {
       break; // ESC key or error
     }
