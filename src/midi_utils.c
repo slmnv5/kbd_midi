@@ -63,7 +63,7 @@ int check_input_client_exists(const char *partOfName) {
 
   snd_seq_t *seq_handle;
   snd_seq_client_info_t *client_info;
-  snd_seq_port_info_t *portInfo;
+  snd_seq_port_info_t *port_info;
   int is_fount = 0;
 
   if (snd_seq_open(&seq_handle, "default", SND_SEQ_OPEN_DUPLEX, 0) < 0) {
@@ -71,7 +71,7 @@ int check_input_client_exists(const char *partOfName) {
   }
 
   snd_seq_client_info_alloca(&client_info);
-  snd_seq_port_info_alloca(&portInfo);
+  snd_seq_port_info_alloca(&port_info);
 
   snd_seq_client_info_set_client(client_info, -1);
 
@@ -81,12 +81,12 @@ int check_input_client_exists(const char *partOfName) {
     if (client_name && strstr(client_name, partOfName) != NULL) {
       int client_id = snd_seq_client_info_get_client(client_info);
       // Client matched the name, query its internal ports.
-      snd_seq_port_info_set_client(portInfo, client_id);
-      snd_seq_port_info_set_port(portInfo, -1);
+      snd_seq_port_info_set_client(port_info, client_id);
+      snd_seq_port_info_set_port(port_info, -1);
 
-      while (snd_seq_query_next_port(seq_handle, portInfo) >= 0) {
-        unsigned int portCapabilities = snd_seq_port_info_get_capability(portInfo);
-        unsigned int portType = snd_seq_port_info_get_type(portInfo);
+      while (snd_seq_query_next_port(seq_handle, port_info) >= 0) {
+        unsigned int portCapabilities = snd_seq_port_info_get_capability(port_info);
+        unsigned int portType = snd_seq_port_info_get_type(port_info);
 
         // Verify port emits MIDI, verify it's a hardware
         if ((portCapabilities & SND_SEQ_PORT_CAP_READ) && (portCapabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&

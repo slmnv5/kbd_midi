@@ -99,8 +99,7 @@ bool str_view_eq_cstr(str_view_t view, const char *cstr);
 #ifdef HANDY_STRING_IMPLEMENTATION
 
 str_view_t str_view_from_cstr(const char *c_str, size_t max_scan) {
-  if (!c_str)
-    return (str_view_t){.data = NULL, .len = 0};
+  if (!c_str) return (str_view_t){.data = NULL, .len = 0};
   size_t l = 0;
   while (l < max_scan && c_str[l] != '\0') {
     l++;
@@ -119,7 +118,8 @@ int compare_str_view(str_view_t a, str_view_t b) {
 }
 
 str_view_t str_view_find(str_view_t haystack, str_view_t needle) {
-  if (haystack.data == NULL || needle.data == NULL || needle.len == 0 || needle.len > haystack.len) {
+  if (haystack.data == NULL || needle.data == NULL || needle.len == 0 ||
+      needle.len > haystack.len) {
     return (str_view_t){.data = NULL, .len = 0};
   }
 
@@ -152,8 +152,7 @@ bool str_buf_copy(str_buf_t *dest, str_view_t src) {
 
 str_view_t str_view_between(str_view_t src, str_view_t m1, str_view_t m2) {
   str_view_t match1 = str_view_find(src, m1);
-  if (match1.len == 0)
-    return (str_view_t){.data = NULL, .len = 0};
+  if (match1.len == 0) return (str_view_t){.data = NULL, .len = 0};
 
   // Advance past the first marker
   const char *start = match1.data + m1.len;
@@ -162,8 +161,7 @@ str_view_t str_view_between(str_view_t src, str_view_t m1, str_view_t m2) {
 
   // Find the second marker in the remainder
   str_view_t match2 = str_view_find(remainder, m2);
-  if (match2.len == 0)
-    return (str_view_t){.data = NULL, .len = 0};
+  if (match2.len == 0) return (str_view_t){.data = NULL, .len = 0};
 
   // Return the view cleanly pinned between them
   size_t inner_len = match2.data - start;
@@ -171,16 +169,14 @@ str_view_t str_view_between(str_view_t src, str_view_t m1, str_view_t m2) {
 }
 
 void str_buf_to_upper_case(str_buf_t *str) {
-  if (!str || !str->data)
-    return;
+  if (!str || !str->data) return;
   for (size_t i = 0; i < str->len; i++) {
     str->data[i] = (char)toupper((unsigned char)str->data[i]);
   }
 }
 
 str_view_t str_view_strip(str_view_t view) {
-  if (!view.data)
-    return view;
+  if (!view.data) return view;
 
   while (view.len > 0 && isspace((unsigned char)*view.data)) {
     view.data++;
