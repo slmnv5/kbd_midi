@@ -15,7 +15,7 @@
 #define SND_SEQ_PORT_CAP_INACTIVE (1 << 8)
 #endif
 
-void sendMidiEvent(client_info_t moc, char byte1, char byte2) {
+void send_midi_event(client_info_t moc, char byte1, char byte2) {
   snd_seq_event_t ev;
   snd_seq_ev_clear(&ev);
 
@@ -35,7 +35,7 @@ void sendMidiEvent(client_info_t moc, char byte1, char byte2) {
   snd_seq_drain_output(moc.seqHandle);
 }
 
-int openMidiOutPort(snd_seq_t **seqHandle, int *portId, const char *name) {
+int open_midi_out_port(snd_seq_t **seqHandle, int *portId, const char *name) {
   // returns zero on success
   if (snd_seq_open(seqHandle, "default", SND_SEQ_OPEN_OUTPUT, 0) < 0) {
     fprintf(stderr, "Error opening ALSA sequencer.\n");
@@ -58,7 +58,7 @@ int openMidiOutPort(snd_seq_t **seqHandle, int *portId, const char *name) {
   return 0;
 }
 
-int checkInputClientExists(const char *partOfName) {
+int check_input_client_exists(const char *partOfName) {
   // returns zero on success
   if (!partOfName)
     return 0;

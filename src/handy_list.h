@@ -1,5 +1,5 @@
-#ifndef HANDY_LIB_LIST_H
-#define HANDY_LIB_LIST_H
+#ifndef HANDY_LIST_H
+#define HANDY_LIST_H
 
 #include <stdbool.h>
 #include <stdlib.h>
@@ -136,4 +136,4 @@
   DEFINE_LIST_ITERATOR(type, name)                                             \
   DEFINE_LIST_FREE(type, name)
 
-#endif // HANDY_LIB_LIST_H
+#endif // HANDY_LIST_H

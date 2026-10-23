@@ -68,7 +68,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
     }
   }
 
-  if (checkInputClientExists(moc->client_name)) {
+  if (check_input_client_exists(moc->client_name)) {
     fprintf(stderr, "Quit because client already exists: %s\n", moc->client_name);
     return 1;
   }
@@ -165,7 +165,7 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if ((err = openMidiOutPort(&moc.seqHandle, &moc.portId, moc.client_name)) != 0) {
+  if ((err = open_midi_out_port(&moc.seqHandle, &moc.portId, moc.client_name)) != 0) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.client_name);
     return 1;
   }
@@ -180,7 +180,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (result == 1) {
-      sendMidiEvent(moc, byte1, byte2);
+      send_midi_event(moc, byte1, byte2);
     }
   }
 
