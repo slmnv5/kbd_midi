@@ -2,7 +2,7 @@
 #ifndef KBD_CODES_H
 #define KBD_CODES_H
 
-#include "pch.h"
+
 #include <linux/input.h>
 
 #define KBD_NAMES_LEN 112
