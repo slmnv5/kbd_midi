@@ -24,7 +24,7 @@ typedef struct {
   list_kv_t list_kv; //  generic list of key as str_view, value as int
 
   char show_key_pressed; // used in test mode
-  char sendCc;
+  char send_cc;
   char channel; // MIDI channel to create
   char velocity;
 

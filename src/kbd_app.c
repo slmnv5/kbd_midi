@@ -29,7 +29,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   moc->client_name = "kbd_midi";
   moc->show_key_pressed = 0;
   moc->velocity = 127;
-  moc->sendCc = 0;
+  moc->send_cc = 0;
   char *keys = NULL;
   char *values = NULL;
   if (argc < 3) {
@@ -58,7 +58,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
         return 1;
       }
     } else if (strcmp(argv[i], "--send-cc") == 0) {
-      moc->sendCc = 1;
+      moc->send_cc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
       fprintf(stderr, "%s", gHelpStr);
       return 1;
@@ -122,7 +122,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);
   fprintf(stderr, "--channel: %d\n", moc->channel);
-  fprintf(stderr, "--send-cc: %d\n", moc->sendCc);
+  fprintf(stderr, "--send-cc: %d\n", moc->send_cc);
 
   return 0;
 }
