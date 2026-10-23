@@ -1,4 +1,5 @@
 #include "midi_utils.h"
+#include "handy_string.h"
 #include <alloca.h>
 
 // Fallback if compilation environment has an older version of ALSA

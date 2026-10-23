@@ -1,5 +1,6 @@
 #include "kbd_utils.h"
-#include "Kbd_codes.h"
+#include "kbd_codes.h"
+#include "handy_string.h"
 
 #define BITS_PER_LONG (8 * sizeof(long))
 #define NBITS(x) ((((x)-1) / BITS_PER_LONG) + 1)
