@@ -1,6 +1,14 @@
+#define _GNU_SOURCE
+
+#include <alsa/asoundlib.h>
+
+
+
 #include "midi_utils.h"
 #include "handy_string.h"
-#include <alloca.h>
+//#include <alloca.h>
+//#include <alsa/seqmid.h>
+//#include <alsa/asoundlib.h>
 
 // Fallback if compilation environment has an older version of ALSA
 #ifndef SND_SEQ_PORT_CAP_INACTIVE

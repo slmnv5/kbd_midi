@@ -2,6 +2,10 @@
 #ifndef KBD_UTILS_H
 #define KBD_UTILS_H
 
+#define _GNU_SOURCE
+#include <alsa/asoundlib.h>
+#include "kbd_utils.h"
+
 #include "handy_list.h"
 #include "handy_string.h"
 
