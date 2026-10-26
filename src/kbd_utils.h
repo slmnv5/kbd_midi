@@ -39,4 +39,4 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
 const char *find_keyboard_device();
 
-#endif //KBD_UTILS_H
+#endif // KBD_UTILS_H

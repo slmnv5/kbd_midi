@@ -44,16 +44,13 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   ssize_t bytesRead = read(fd, &ev, sizeof(ev));
 
   if (bytesRead < (ssize_t)sizeof(ev)) {
-    if (bytesRead == 0)
-      return 0; // EOF / Device disconnected
-    if (errno == EINTR)
-      return 0; // Interrupted by system signal, retry later
+    if (bytesRead == 0) return 0; // EOF / Device disconnected
+    if (errno == EINTR) return 0; // Interrupted by system signal, retry later
     perror("Error reading event");
     return -1;
   }
 
-  if (!(ev.type == EV_KEY && (ev.value == 0 || ev.value == 1)))
-    return 0;
+  if (!(ev.type == EV_KEY && (ev.value == 0 || ev.value == 1))) return 0;
 
   if (ev.code == 1) {
     printf("Esc pressed, stop monitoring keyboard\n");
@@ -64,8 +61,7 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   list_kv_reset_iter(&moc->list_kv);
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    if (!str_view_eq_cstr(kv.key, key_name))
-      continue;
+    if (!str_view_eq_cstr(kv.key, key_name)) continue;
 
     *byte1 = kv.value;
     *byte2 = (ev.value == 1) ? moc->velocity : 0; // Press = velocity, Release = 0

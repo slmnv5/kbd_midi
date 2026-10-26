@@ -115,4 +115,4 @@ static inline const char *getKeyName(int code) {
   }
   return NULL;
 }
-#endif //KBD_CODES_H
+#endif // KBD_CODES_H

@@ -1,9 +1,12 @@
-# Ignore all files and directories starting with a dot
-**/.*
-# But keep the .gitignore file itself
-!.gitignore  
+.DS_Store
+.vscode
 
 /kbd_midi*
-/*.a
+*.a
+*.o
+*.so
+*.dll
+*.bin
+*.exe
 
 

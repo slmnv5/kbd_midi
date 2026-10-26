@@ -12,4 +12,4 @@ DLL_PUBLIC void startKbd(char *keys, char *values);
 DLL_PUBLIC void stopKbd();
 DLL_PUBLIC int version() { return 20261021; };
 
-#endif //KBD_APP_H
+#endif // KBD_APP_H

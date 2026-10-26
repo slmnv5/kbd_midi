@@ -5,24 +5,25 @@
 #include "kbd_utils.h"
 #include "midi_utils.h"
 
-static const char *gHelpStr = "You must be admin or belong to group 'Input'.\n"
-                              "App. creates MIDI OUT port and sends MIDI command when\n"
-                              "typing key is pressed or released\n"
-                              "when key is released velocity is 0\n"
-                              "Arguments:\n"
-                              "  --keys - list of key names to send note, required\n"
-                              "  --values - list of MIDI values assigned to keys (0-127), required\n"
-                              "  --send-cc - send CC (control change) instead of note, default: false\n"
-                              "  --client - MIDI client name default: kbd_midi\n"
-                              "  --channel - MIDI channel (0-15), default: 0\n"
-                              "  --velocity - MIDI velocity when pressed (1-127), default: 127\n"
-                              "  --test - test mode, print key name and MIDI value\n"
-                              "  --help - show this info\n\n"
-                              "Examples, note quotes around spaces:\n"
-                              "--keys '1, 2, q, w' --values 11,12,13,14 --channel 2\n"
-                              "--keys 1,2 --values '11 , 12' --velocity 50\n"
-                              "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
-                              "--keys '~ , F2' --values '11,12' --send-cc\n";
+static const char *gHelpStr =
+    "You must be admin or belong to group 'Input'.\n"
+    "App. creates MIDI OUT port and sends MIDI command when\n"
+    "typing key is pressed or released\n"
+    "when key is released velocity is 0\n"
+    "Arguments:\n"
+    "  --keys - list of key names to send note, required\n"
+    "  --values - list of MIDI values assigned to keys (0-127), required\n"
+    "  --send-cc - send CC (control change) instead of note, default: false\n"
+    "  --client - MIDI client name default: kbd_midi\n"
+    "  --channel - MIDI channel (0-15), default: 0\n"
+    "  --velocity - MIDI velocity when pressed (1-127), default: 127\n"
+    "  --test - test mode, print key name and MIDI value\n"
+    "  --help - show this info\n\n"
+    "Examples, note quotes around spaces:\n"
+    "--keys '1, 2, q, w' --values 11,12,13,14 --channel 2\n"
+    "--keys 1,2 --values '11 , 12' --velocity 50\n"
+    "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
+    "--keys '~ , F2' --values '11,12' --send-cc\n";
 
 static int checkInput(int argc, char *argv[], client_info_t *moc) {
   // returns zero on success
@@ -88,13 +89,15 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view_from_cstr(keys, 512), STR_VIEW(","));
+  int k_size =
+      str_view_array_fill(k_arr, max_arr_size, str_view_from_cstr(keys, 512), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
 
-  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view_from_cstr(values, 512), STR_VIEW(","));
+  int v_size =
+      str_view_array_fill(v_arr, max_arr_size, str_view_from_cstr(values, 512), STR_VIEW(","));
   if (v_size < 0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;

@@ -4,9 +4,9 @@
 
 #include "handy_string.h"
 #include "midi_utils.h"
-//#include <alloca.h>
-//#include <alsa/seqmid.h>
-//#include <alsa/asoundlib.h>
+// #include <alloca.h>
+// #include <alsa/seqmid.h>
+// #include <alsa/asoundlib.h>
 
 // Fallback if compilation environment has an older version of ALSA
 #ifndef SND_SEQ_PORT_CAP_INACTIVE
@@ -43,7 +43,8 @@ int open_midi_out_port(snd_seq_t **seq_handle, int *portId, const char *name) {
   snd_seq_set_client_name(*seq_handle, name);
 
   //  Create a port for writing MIDI IN for external devices
-  *portId = snd_seq_create_simple_port(*seq_handle, "out", SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
+  *portId = snd_seq_create_simple_port(*seq_handle, "out",
+                                       SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
                                        SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SOFTWARE);
 
   if (portId < 0) {
@@ -52,14 +53,14 @@ int open_midi_out_port(snd_seq_t **seq_handle, int *portId, const char *name) {
     return 1;
   }
 
-  fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name, snd_seq_client_id(*seq_handle), *portId);
+  fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name,
+          snd_seq_client_id(*seq_handle), *portId);
   return 0;
 }
 
 int check_input_client_exists(const char *partOfName) {
   // returns zero on success
-  if (!partOfName)
-    return 0;
+  if (!partOfName) return 0;
 
   snd_seq_t *seq_handle;
   snd_seq_client_info_t *client_info;
@@ -89,7 +90,8 @@ int check_input_client_exists(const char *partOfName) {
         unsigned int portType = snd_seq_port_info_get_type(port_info);
 
         // Verify port emits MIDI, verify it's a hardware
-        if ((poer_capabilities & SND_SEQ_PORT_CAP_READ) && (poer_capabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
+        if ((poer_capabilities & SND_SEQ_PORT_CAP_READ) &&
+            (poer_capabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
             !(portType & SND_SEQ_PORT_CAP_INACTIVE)) {
           is_fount = 1;
           break;
