@@ -89,15 +89,13 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  int k_size =
-      str_view_array_fill(k_arr, max_arr_size, str_view_from_cstr(keys, 512), STR_VIEW(","));
+  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view(keys, 512), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
 
-  int v_size =
-      str_view_array_fill(v_arr, max_arr_size, str_view_from_cstr(values, 512), STR_VIEW(","));
+  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view(values, 512), STR_VIEW(","));
   if (v_size < 0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;
