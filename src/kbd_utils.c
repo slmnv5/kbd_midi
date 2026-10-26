@@ -61,7 +61,7 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   list_kv_reset_iter(&moc->list_kv);
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    if (!str_view_eq_cstr(kv.key, key_name)) continue;
+    if (!strncmp(kv.key.data, key_name, kv.key.len) == 0) continue;
 
     *byte1 = kv.value;
     *byte2 = (ev.value == 1) ? moc->velocity : 0; // Press = velocity, Release = 0
