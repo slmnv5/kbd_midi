@@ -1,6 +1,6 @@
 
 
-#include "kbd_app.h"
+#include "main.h"
 #include "handy_string.h"
 #include "kbd_utils.h"
 #include "midi_utils.h"
