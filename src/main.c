@@ -134,15 +134,15 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
 static int open_kbd(int *fd) {
   // returns zero on success
 
-  const char *devicePath = find_keyboard_device();
-  if (devicePath == NULL) {
+  const char *device_path = find_keyboard_device();
+  if (device_path == NULL) {
     fprintf(stderr, "No keyboard device found\n");
     return 1;
   }
 
-  *fd = open(devicePath, O_RDONLY);
+  *fd = open(device_path, O_RDONLY);
   if (*fd == -1) {
-    fprintf(stderr, "Failed to open device: %s\n", devicePath);
+    fprintf(stderr, "Failed to open device: %s\n", device_path);
     return 1;
   }
   return 0;
