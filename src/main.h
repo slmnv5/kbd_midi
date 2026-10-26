@@ -7,8 +7,8 @@
 
 #define DLL_PUBLIC __attribute__((visibility("default")))
 
-DLL_PUBLIC void startKbd(char *keys, char *values);
-DLL_PUBLIC void stopKbd();
+DLL_PUBLIC void start_kbd(char *keys, char *values);
+DLL_PUBLIC void stop_kbd();
 DLL_PUBLIC int version() { return 20261021; };
 
 #endif // KBD_APP_H

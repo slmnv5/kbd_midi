@@ -28,7 +28,7 @@ static const char *gHelpStr =
     "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
     "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int checkInput(int argc, char *argv[], client_info_t *moc) {
+static int check_input(int argc, char *argv[], client_info_t *moc) {
   // returns zero on success
   moc->client_name = "kbd_midi";
   moc->show_key_pressed = 0;
@@ -131,7 +131,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   return 0;
 }
 
-static int openKbd(int *fd) {
+static int open_kbd(int *fd) {
   // returns zero on success
 
   const char *devicePath = find_keyboard_device();
@@ -148,7 +148,7 @@ static int openKbd(int *fd) {
   return 0;
 }
 
-void stopKbd(int *fd, client_info_t *moc) {
+void stop_kbd(int *fd, client_info_t *moc) {
   if (*fd > 0) {
     close(*fd);
   }
@@ -161,11 +161,11 @@ int main(int argc, char *argv[]) {
   client_info_t moc = {0}; // struct to keep MIDI client
   int fd;                  // kbd file descriptor
   int err = 0;
-  if ((err = checkInput(argc, argv, &moc)) != 0) {
+  if ((err = check_input(argc, argv, &moc)) != 0) {
     return err;
   }
 
-  if ((err = openKbd(&fd)) != 0) {
+  if ((err = open_kbd(&fd)) != 0) {
     return err;
   }
 
@@ -188,11 +188,11 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  stopKbd(&fd, &moc);
+  stop_kbd(&fd, &moc);
   return 0;
 }
 
-void startKbd(char *keys, char *values) {
+void start_kbd(char *keys, char *values) {
 
   char *argv[7];
   argv[0] = "kbd_midi_tsr";
