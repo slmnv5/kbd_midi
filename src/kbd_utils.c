@@ -42,10 +42,10 @@ const char *find_keyboard_device() {
 int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   struct input_event ev;
 
-  ssize_t bytesRead = read(fd, &ev, sizeof(ev));
+  ssize_t bytes_read = read(fd, &ev, sizeof(ev));
 
-  if (bytesRead < (ssize_t)sizeof(ev)) {
-    if (bytesRead == 0) return 0; // EOF / Device disconnected
+  if (bytes_read < (ssize_t)sizeof(ev)) {
+    if (bytes_read == 0) return 0; // EOF / Device disconnected
     if (errno == EINTR) return 0; // Interrupted by system signal, retry later
     perror("Error reading event");
     return -1;
