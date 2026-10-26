@@ -61,7 +61,7 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
   }
 
   const char *key_name = getKeyName(ev.code);
-  list_kv_reset_iterator(&moc->list_kv);
+  list_kv_reset_iter(&moc->list_kv);
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
     if (!str_view_eq_cstr(kv.key, key_name))
