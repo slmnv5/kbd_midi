@@ -2,7 +2,11 @@
 #ifndef KBD_CODES_H
 #define KBD_CODES_H
 
+#ifdef __linux__
 #include <linux/input.h>
+#else
+#error "This app requires Linux"
+#endif
 
 #define KBD_NAMES_LEN 112
 
