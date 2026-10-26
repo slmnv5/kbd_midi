@@ -1,12 +1,11 @@
 #ifndef KBD_APP_H
 #define KBD_APP_H
 
-// --- Symbol Visibility Macros ---
-#if defined _WIN32 || defined __CYGWIN__
-#define DLL_PUBLIC __declspec(dllexport)
-#else
-#define DLL_PUBLIC __attribute__((visibility("default")))
+#ifndef __linix__
+#error "This app requires Linux"
 #endif
+
+#define DLL_PUBLIC __attribute__((visibility("default")))
 
 DLL_PUBLIC void startKbd(char *keys, char *values);
 DLL_PUBLIC void stopKbd();
