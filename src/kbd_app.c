@@ -88,13 +88,13 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view_from_cstr(keys, 512), STR_VIEW_T(","));
+  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view_from_cstr(keys, 512), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
 
-  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view_from_cstr(values, 512), STR_VIEW_T(","));
+  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view_from_cstr(values, 512), STR_VIEW(","));
   if (v_size < 0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;
@@ -115,7 +115,7 @@ static int checkInput(int argc, char *argv[], client_info_t *moc) {
   list_kv_reset_iterator(&moc->list_kv);
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    str_buf_t buf = STR_BUF_T(32);
+    str_buf_t buf = STR_BUF(32);
     str_buf_append(&buf, kv.key);
     fprintf(stderr, "key: %s, value: %d\n", buf.data, kv.value);
   }
