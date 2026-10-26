@@ -8,10 +8,6 @@
 #define NODE_TYPE(name) list_node_##name##_t
 #define FN(name, action) list_##name##_##action
 
-/**
- * 1. THE STRUCT DECLARATION MACRO
- * Short and sweet—zero risk of cutting off.
- */
 #define DECLARE_LIST(type, name)                                               \
   typedef struct list_node_##name {                                            \
     type data;                                                                 \
@@ -23,11 +19,6 @@
     list_node_##name##_t *current;                                             \
     size_t size;                                                               \
   } list_##name##_t;
-
-/**
- * 2. SINGLE-LINE FUNCTION GENERATORS
- * We generate the functions using individual, single-line blocks.
- */
 
 #define DEFINE_LIST_INIT(type, name)                                           \
   static inline void FN(name, init)(LIST_TYPE(name) * list) {                  \
@@ -50,36 +41,36 @@
 
 #define DEFINE_LIST_DELETE(type, name, comp)                                   \
   static inline bool FN(name, delete)(LIST_TYPE(name) * list, type value) {    \
-    NODE_TYPE(name) *temp = list->head, *prev = NULL;                          \
-    while (temp != NULL) {                                                     \
-      type a = temp->data;                                                     \
+    NODE_TYPE(name) *n = list->head, *prev = NULL;                             \
+    while (n != NULL) {                                                        \
+      type a = n->data;                                                        \
       type b = value;                                                          \
       if (comp) {                                                              \
         if (prev == NULL)                                                      \
-          list->head = temp->next;                                             \
+          list->head = n->next;                                                \
         else                                                                   \
-          prev->next = temp->next;                                             \
-        if (list->current == temp)                                             \
+          prev->next = n->next;                                                \
+        if (list->current == n)                                                \
           list->current = prev;                                                \
-        free(temp);                                                            \
+        free(n);                                                               \
         list->size--;                                                          \
         return true;                                                           \
       }                                                                        \
-      prev = temp;                                                             \
-      temp = temp->next;                                                       \
+      prev = n;                                                                \
+      n = n->next;                                                             \
     }                                                                          \
     return false;                                                              \
   }
 
 #define DEFINE_LIST_CONTAINS(type, name, comp)                                 \
   static inline bool FN(name, contains)(LIST_TYPE(name) * list, type value) {  \
-    NODE_TYPE(name) *temp = list->head;                                        \
-    while (temp != NULL) {                                                     \
-      type a = temp->data;                                                     \
+    NODE_TYPE(name) *n = list->head;                                           \
+    while (n != NULL) {                                                        \
+      type a = n->data;                                                        \
       type b = value;                                                          \
       if (comp)                                                                \
         return true;                                                           \
-      temp = temp->next;                                                       \
+      n = n->next;                                                             \
     }                                                                          \
     return false;                                                              \
   }
@@ -89,12 +80,14 @@
     return list->size;                                                         \
   }
 
-#define DEFINE_LIST_ITERATOR(type, name)                                       \
+#define DEFINE_LIST_HAS_NEXT(type, name)                                       \
   static inline bool FN(name, has_next)(LIST_TYPE(name) * list) {              \
     if (list->current == NULL && list->head != NULL)                           \
       return true;                                                             \
     return (list->current != NULL && list->current->next != NULL);             \
-  }                                                                            \
+  }
+
+#define DEFINE_LIST_GET_NEXT(type, name)                                       \
   static inline type FN(name, get_next)(LIST_TYPE(name) * list) {              \
     if (list->current == NULL)                                                 \
       list->current = list->head;                                              \
@@ -104,8 +97,10 @@
       return list->current->data;                                              \
     type fallback = {0};                                                       \
     return fallback;                                                           \
-  }                                                                            \
-  static inline void FN(name, reset_iterator)(LIST_TYPE(name) * list) {        \
+  }
+
+#define DEFINE_LIST_RESET_ITER(type, name)                                     \
+  static inline void FN(name, reset_iter)(LIST_TYPE(name) * list) {            \
     list->current = NULL;                                                      \
   }
 
@@ -122,10 +117,6 @@
     list->size = 0;                                                            \
   }
 
-/**
- * 3. THE MASTER COMBINER
- * This is a tiny macro that triggers all the flat lines above at once.
- */
 #define DEFINE_LIST(type, name, comp)                                          \
   DECLARE_LIST(type, name)                                                     \
   DEFINE_LIST_INIT(type, name)                                                 \
@@ -133,7 +124,9 @@
   DEFINE_LIST_DELETE(type, name, comp)                                         \
   DEFINE_LIST_CONTAINS(type, name, comp)                                       \
   DEFINE_LIST_SIZE(type, name)                                                 \
-  DEFINE_LIST_ITERATOR(type, name)                                             \
+  DEFINE_LIST_HAS_NEXT(type, name)                                             \
+  DEFINE_LIST_GET_NEXT(type, name)                                             \
+  DEFINE_LIST_RESET_ITER(type, name)                                           \
   DEFINE_LIST_FREE(type, name)
 
 #endif // HANDY_LIST_H
