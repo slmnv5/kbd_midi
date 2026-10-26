@@ -26,14 +26,14 @@ void send_midi_event(client_info_t moc, char byte1, char byte2) {
       snd_seq_ev_set_noteoff(&ev, moc.channel, byte1, byte2);
   }
 
-  snd_seq_ev_set_source(&ev, moc.portId);
+  snd_seq_ev_set_source(&ev, moc.port_id);
   snd_seq_ev_set_subs(&ev);
   snd_seq_ev_set_direct(&ev);
   snd_seq_event_output(moc.seq_handle, &ev);
   snd_seq_drain_output(moc.seq_handle);
 }
 
-int open_midi_out_port(snd_seq_t **seq_handle, int *portId, const char *name) {
+int open_midi_out_port(snd_seq_t **seq_handle, int *port_id, const char *name) {
   // returns zero on success
   if (snd_seq_open(seq_handle, "default", SND_SEQ_OPEN_OUTPUT, 0) < 0) {
     fprintf(stderr, "Error opening ALSA sequencer.\n");
@@ -43,18 +43,18 @@ int open_midi_out_port(snd_seq_t **seq_handle, int *portId, const char *name) {
   snd_seq_set_client_name(*seq_handle, name);
 
   //  Create a port for writing MIDI IN for external devices
-  *portId = snd_seq_create_simple_port(*seq_handle, "out",
+  *port_id = snd_seq_create_simple_port(*seq_handle, "out",
                                        SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
                                        SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SOFTWARE);
 
-  if (portId < 0) {
+  if (port_id < 0) {
     fprintf(stderr, "Error creating MIDI port.\n");
     snd_seq_close(*seq_handle);
     return 1;
   }
 
   fprintf(stderr, "Created MIDI client: %s, client id: %d, port id: %d\n", name,
-          snd_seq_client_id(*seq_handle), *portId);
+          snd_seq_client_id(*seq_handle), *port_id);
   return 0;
 }
 

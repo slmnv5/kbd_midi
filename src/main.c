@@ -169,7 +169,7 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  if ((err = open_midi_out_port(&moc.seq_handle, &moc.portId, moc.client_name)) != 0) {
+  if ((err = open_midi_out_port(&moc.seq_handle, &moc.port_id, moc.client_name)) != 0) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.client_name);
     return 1;
   }

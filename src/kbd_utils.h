@@ -5,6 +5,7 @@
 #include "kbd_utils.h"
 #include "handy_list.h"
 #include "handy_string.h"
+#include <alsa/asoundlib.h>
 
 
 #define MAX_TOKEN_COUNT 100
@@ -29,7 +30,7 @@ typedef struct {
   char *client_name; // MIDI client to create
 
   snd_seq_t *seq_handle;
-  int portId;
+  int port_id;
 
 } client_info_t;
 
