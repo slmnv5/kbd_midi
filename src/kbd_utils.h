@@ -2,15 +2,14 @@
 #ifndef KBD_UTILS_H
 #define KBD_UTILS_H
 
-#ifdef __linux__
-#include <alsa/asoundlib.h>
-#else
+#ifndef __linix__
 #error "This app requires Linux"
 #endif
 
 #include "kbd_utils.h"
 #include "handy_list.h"
 #include "handy_string.h"
+#include <alsa/asoundlib.h>
 
 #define MAX_TOKEN_COUNT 100
 #define MAX_TOKEN_LEN 64
