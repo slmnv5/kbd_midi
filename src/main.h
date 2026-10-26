@@ -1,7 +1,7 @@
 #ifndef KBD_APP_H
 #define KBD_APP_H
 
-#ifndef __linix__
+#ifndef __linux__
 #error "This app requires Linux"
 #endif
 

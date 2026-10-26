@@ -1,3 +1,6 @@
+#ifndef __linux__
+#error "This app requires Linux"
+#endif
 
 
 #include "main.h"
