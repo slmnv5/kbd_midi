@@ -7,9 +7,9 @@ cp -v ./../handy_list/handy_list.* ./src/
 
 rm -v *.bin 2>/dev/null
 arch=$(uname -m)
-target_file="kbd_midi_${arch}.so"
+target_file="kbd_midi_${arch}.bin"
 
-gcc -O2 -Wall -fPIC -shared -fvisibility=hidden \
+gcc -O2 -Wall -fPIC -fvisibility=hidden \
   ./src/main.c ./src/kbd_utils.c  ./src/midi_utils.c ./src/handy_string.c \
   -o "$target_file" -lasound
 
