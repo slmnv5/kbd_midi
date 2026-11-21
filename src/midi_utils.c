@@ -43,9 +43,9 @@ int open_midi_out_port(snd_seq_t **seq_handle, int *port_id, const char *name) {
   snd_seq_set_client_name(*seq_handle, name);
 
   //  Create a port for writing MIDI IN for external devices
-  *port_id = snd_seq_create_simple_port(*seq_handle, "out",
-                                       SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
-                                       SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SOFTWARE);
+  *port_id = snd_seq_create_simple_port(
+      *seq_handle, "out", SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ,
+      SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SOFTWARE);
 
   if (port_id < 0) {
     fprintf(stderr, "Error creating MIDI port.\n");

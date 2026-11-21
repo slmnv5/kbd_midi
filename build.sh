@@ -2,8 +2,9 @@
 
 clear
 
-cp -v ./../handy_string/handy_string.* ./src/
-cp -v ./../handy_list/handy_list.* ./src/
+# optional update
+cp -v ./../handy_string/handy_string.* ./src/ 2>/dev/null
+cp -v ./../handy_list/handy_list.* ./src/ 2>/dev/null
 
 rm -v *.so *.bin 2>/dev/null
 os=$(uname -s)
@@ -22,7 +23,8 @@ gcc -O2 -Wall -fPIC -fvisibility=hidden \
 
 if [ ! -f "$target_file" ]; then exit 1; fi
 
-cp -v "$target_file" ./../musiloop/bindir/ 
+# optional update
+cp -v "$target_file" ./../musiloop/bindir/ 2>/dev/null
 
 
 
