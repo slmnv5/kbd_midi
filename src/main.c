@@ -2,7 +2,6 @@
 #error "This app requires Linux"
 #endif
 
-
 #include "main.h"
 #include "handy_string.h"
 #include "kbd_utils.h"

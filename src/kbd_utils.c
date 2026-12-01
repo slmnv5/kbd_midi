@@ -2,7 +2,6 @@
 #include "handy_string.h"
 #include "kbd_codes.h"
 
-
 #define BITS_PER_LONG (8 * sizeof(long))
 #define NBITS(x) ((((x) - 1) / BITS_PER_LONG) + 1)
 #define OFF(x) ((x) % BITS_PER_LONG)
@@ -46,7 +45,7 @@ int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {
 
   if (bytes_read < (ssize_t)sizeof(ev)) {
     if (bytes_read == 0) return 0; // EOF / Device disconnected
-    if (errno == EINTR) return 0; // Interrupted by system signal, retry later
+    if (errno == EINTR) return 0;  // Interrupted by system signal, retry later
     perror("Error reading event");
     return -1;
   }
