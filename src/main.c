@@ -112,7 +112,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
     str_view_t v1 = v_arr[i];
     int v = atoi(v1.data);
     kv_t kv = (kv_t){.key = k, .value = v};
-    list_kv_add(&moc->list_kv, kv);
+    list_kv_add_head(&moc->list_kv, kv);
   }
 
   list_kv_reset_iter(&moc->list_kv);
