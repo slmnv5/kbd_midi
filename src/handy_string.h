@@ -27,8 +27,6 @@ typedef struct {
 
 #define STR_VIEW(literal) ((str_view_t){.data = (literal), .len = sizeof(literal) - 1})
 
-#define STR_VIEW_EMPTY ((str_view_t){.data = NULL, .len = 0})
-
 #define STR_BUF(size) ((str_buf_t){.data = (char[size]){0}, .len = 0, .capacity = size})
 
 /**
