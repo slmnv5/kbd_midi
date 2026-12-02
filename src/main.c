@@ -2,7 +2,6 @@
 #error "This app requires Linux"
 #endif
 
-#include "main.h"
 #include "handy_string.h"
 #include "kbd_utils.h"
 #include "midi_utils.h"
@@ -91,36 +90,32 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  str_view_t keys_view = str_view(keys, 512);
-  str_buf_t keys_buf = STR_BUF(512);
-  if (!str_buf_copy(&keys_buf, keys_view)) {
-    fprintf(stderr, "Failed to copy keys: %s\n", keys);
-    return 1;
-  }
-  str_buf_to_upper(&keys_buf);
+  str_view_t keys_view = str_view(keys, MAX_ARG_LEN);
+  str_view_t values_view = str_view(values, MAX_ARG_LEN);
+  moc->key_arg = STR_BUF(MAX_ARG_LEN);
+  str_buf_copy(&(moc->key_arg), keys_view);
+  str_buf_to_upper(&(moc->key_arg));
+  keys_view = str_buf_as_view(&(moc->key_arg));
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, str_buf_as_view(&keys_buf), STR_VIEW(","));
+  int k_size = str_view_array_fill(k_arr, max_arr_size, keys_view, STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
 
-  int v_size = str_view_array_fill(v_arr, max_arr_size, str_view(values, 512), STR_VIEW(","));
-  if (v_size < 0) {
-    fprintf(stderr, "Failed to split values: %s\n", values);
-    return 1;
-  }
+  int v_size = str_view_array_fill(v_arr, max_arr_size, values_view, STR_VIEW(","));
 
   if (k_size != v_size) {
     fprintf(stderr, "Keys and values have different sizes\n");
     return 1;
   }
+
   for (int i = 0; i < k_size; i++) {
-    str_view_t k = k_arr[i];
+    str_view_t k = str_view_strip(k_arr[i]);
     str_view_t v1 = v_arr[i];
     int v = atoi(v1.data);
     kv_t kv = (kv_t){.key = k, .value = v};
-    list_kv_add_head(&moc->list_kv, kv);
+    list_kv_add_tail(&moc->list_kv, kv);
   }
 
   list_kv_reset_iter(&moc->list_kv);

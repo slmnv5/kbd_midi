@@ -9,6 +9,7 @@
 
 #define MAX_TOKEN_COUNT 100
 #define MAX_TOKEN_LEN 64
+#define MAX_ARG_LEN 256
 
 typedef struct {
   str_view_t key;
@@ -25,9 +26,9 @@ typedef struct {
   char send_cc;
   char channel; // MIDI channel to create
   char velocity;
-
   char *client_name; // MIDI client to create
 
+  str_buf_t key_arg;
   snd_seq_t *seq_handle;
   int port_id;
 

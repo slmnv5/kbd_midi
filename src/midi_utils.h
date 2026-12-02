@@ -5,6 +5,6 @@
 
 void send_midi_event(client_info_t moc, char byte1, char byte2);
 int open_midi_out_port(snd_seq_t **seq, int *port_id, const char *name);
-int check_input_client_exists(const char *partOfName);
+int check_input_client_exists(const char *name_part);
 
 #endif // MIDI_UTILS_H

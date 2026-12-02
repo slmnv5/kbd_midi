@@ -58,14 +58,14 @@ int open_midi_out_port(snd_seq_t **seq_handle, int *port_id, const char *name) {
   return 0;
 }
 
-int check_input_client_exists(const char *partOfName) {
+int check_input_client_exists(const char *name_part) {
   // returns zero on success
-  if (!partOfName) return 0;
+  if (!name_part) return 0;
 
   snd_seq_t *seq_handle;
   snd_seq_client_info_t *client_info;
   snd_seq_port_info_t *port_info;
-  int is_fount = 0;
+  int is_found = 0;
 
   if (snd_seq_open(&seq_handle, "default", SND_SEQ_OPEN_DUPLEX, 0) < 0) {
     return -1;
@@ -79,7 +79,7 @@ int check_input_client_exists(const char *partOfName) {
   while (snd_seq_query_next_client(seq_handle, client_info) >= 0) {
     const char *client_name = snd_seq_client_info_get_name(client_info);
 
-    if (client_name && strstr(client_name, partOfName) != NULL) {
+    if (client_name && strstr(client_name, name_part) != NULL) {
       int client_id = snd_seq_client_info_get_client(client_info);
       // Client matched the name, query its internal ports.
       snd_seq_port_info_set_client(port_info, client_id);
@@ -93,16 +93,16 @@ int check_input_client_exists(const char *partOfName) {
         if ((poer_capabilities & SND_SEQ_PORT_CAP_READ) &&
             (poer_capabilities & SND_SEQ_PORT_CAP_SUBS_READ) &&
             !(portType & SND_SEQ_PORT_CAP_INACTIVE)) {
-          is_fount = 1;
+          is_found = 1;
           break;
         }
       }
     }
-    if (is_fount) {
+    if (is_found) {
       break;
     }
   }
 
   snd_seq_close(seq_handle);
-  return is_fount;
+  return is_found;
 }
