@@ -91,15 +91,15 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  keys_view_t keys_view = str_view(keys, 512);
-  keys_buf_t keys_buf = STR_BUF(512);
+  str_view_t keys_view = str_view(keys, 512);
+  str_buf_t keys_buf = STR_BUF(512);
   if (!str_buf_copy(&keys_buf, keys_view)) {
     fprintf(stderr, "Failed to copy keys: %s\n", keys);
     return 1;
   }
-  to_upper_str_buf(&keys_buf);
+  str_buf_to_upper(&keys_buf);
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, keys_buf, STR_VIEW(","));
+  int k_size = str_view_array_fill(k_arr, max_arr_size, str_buf_as_view(&keys_buf), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
