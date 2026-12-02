@@ -91,7 +91,15 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, str_view(keys, 512), STR_VIEW(","));
+  keys_view_t keys_view = str_view(keys, 512);
+  keys_buf_t keys_buf = STR_BUF(512);
+  if (!str_buf_copy(&keys_buf, keys_view)) {
+    fprintf(stderr, "Failed to copy keys: %s\n", keys);
+    return 1;
+  }
+  to_upper_str_buf(&keys_buf);
+
+  int k_size = str_view_array_fill(k_arr, max_arr_size, keys_buf, STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
@@ -112,7 +120,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
     str_view_t v1 = v_arr[i];
     int v = atoi(v1.data);
     kv_t kv = (kv_t){.key = k, .value = v};
-    list_kv_add(&moc->list_kv, kv);
+    list_kv_add_head(&moc->list_kv, kv);
   }
 
   list_kv_reset_iter(&moc->list_kv);
