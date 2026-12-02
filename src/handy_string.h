@@ -33,7 +33,7 @@ typedef struct {
 
 * Creates a str_view_t from C-string. Scans only first `max_scan` characters.
 */
-str_view_t str_view(const char *c_str, size_t max_scan);
+str_view_t str_view(const char *c_str, size_t max_len);
 
 /**
  * Comparator function.
@@ -90,10 +90,10 @@ int str_view_array_fill(str_view_t *arr, size_t arr_size, str_view_t input, str_
 
 #ifdef HANDY_STRING_IMPLEMENTATION
 
-str_view_t str_view(const char *c_str, size_t max_scan) {
+str_view_t str_view(const char *c_str, size_t max_len) {
   if (!c_str) return (str_view_t){.data = NULL, .len = 0};
   size_t l = 0;
-  while (l < max_scan && c_str[l] != '\0') {
+  while (l < max_len && c_str[l] != '\0') {
     l++;
   }
   return (str_view_t){.data = c_str, .len = l};
