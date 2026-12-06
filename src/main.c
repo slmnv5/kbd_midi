@@ -90,8 +90,8 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   const size_t max_arr_size = 32;
   str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
 
-  str_view_t keys_view = str_view(keys, MAX_ARG_LEN);
-  str_view_t values_view = str_view(values, MAX_ARG_LEN);
+  str_view_t keys_view = view_str(keys, MAX_ARG_LEN);
+  str_view_t values_view = view_str(values, MAX_ARG_LEN);
   moc->key_arg = STR_BUF(MAX_ARG_LEN);
   str_buf_copy(&(moc->key_arg), keys_view);
   str_buf_to_upper(&(moc->key_arg));
