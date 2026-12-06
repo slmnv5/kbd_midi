@@ -93,7 +93,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   str_view_t keys_view = view_str(keys, MAX_ARG_LEN);
   str_view_t values_view = view_str(values, MAX_ARG_LEN);
   moc->key_arg = STR_BUF(MAX_ARG_LEN);
-  str_buf_append(&(moc->key_arg), keys_view);
+  buf_append(&(moc->key_arg), keys_view);
   buf_to_upper(&(moc->key_arg));
   keys_view = str_buf_as_view(&(moc->key_arg));
 
