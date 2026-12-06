@@ -14,9 +14,9 @@
 typedef struct {
   str_view_t key;
   int value;
-} kv_t;
+} kv_t; 
 
-DEFINE_LIST(kv_t, kv, (compare_str_view(a.key, b.key)));
+DEFINE_LIST(kv_t, kv, (compare_view(a.key, b.key)));
 
 // keep key names and MIDI values
 typedef struct {
