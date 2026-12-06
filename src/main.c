@@ -114,7 +114,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   }
 
   for (int i = 0; i < k_size; i++) {
-    str_view_t k = str_view_strip(k_arr[i]);
+    str_view_t k = view_strip(k_arr[i]);
     str_view_t v1 = v_arr[i];
     int v = atoi(v1.data);
     kv_t kv = (kv_t){.key = k, .value = v};
