@@ -126,7 +126,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
     str_buf_t buf = STR_BUF(32);
     // add null terminator to key for printing
-    if (!buf_append(&buf, kv.key) || !buf_append(&buf, STR_VIEW("\0")) {
+    if (!buf_append(&buf, kv.key) || !buf_append(&buf, STR_VIEW("\0"))) {
       return 1;
     }
     fprintf(stderr, "key: %s, value: %d\n", buf.data, kv.value);
