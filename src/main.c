@@ -93,8 +93,8 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   str_view_t keys_view = view_str(keys, MAX_ARG_LEN);
   str_view_t values_view = view_str(values, MAX_ARG_LEN);
   moc->key_arg = STR_BUF(MAX_ARG_LEN);
-  str_buf_copy(&(moc->key_arg), keys_view);
-  str_buf_to_upper(&(moc->key_arg));
+  str_buf_append(&(moc->key_arg), keys_view);
+  buf_to_upper(&(moc->key_arg));
   keys_view = str_buf_as_view(&(moc->key_arg));
 
   int k_size = str_view_array_fill(k_arr, max_arr_size, keys_view, STR_VIEW(","));
@@ -122,7 +122,10 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
     str_buf_t buf = STR_BUF(32);
-    str_buf_append(&buf, kv.key);
+    // add null terminator to key for printing
+    if (!buf_append(&buf, kv.key) || !buf_append(&buf, STR_VIEW("\0")) {
+      return 1;
+    }
     fprintf(stderr, "key: %s, value: %d\n", buf.data, kv.value);
   }
 
