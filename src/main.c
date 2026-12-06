@@ -91,13 +91,11 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
 
   str_view_t k_arr[MAX_KEY_COUNT], v_arr[MAX_KEY_COUNT];
 
- 
   str_buf_t key_arg = STR_BUF(MAX_ARG_LEN);
   if (!buf_append(&key_arg, view_str(keys, MAX_ARG_LEN))) {
     return 1;
   }
   buf_to_upper(key_arg);
-  
 
   int k_size = str_view_array_fill(k_arr, MAX_KEY_COUNT, view_buf(&key_arg), STR_VIEW(","));
   if (k_size < 0) {
@@ -105,7 +103,8 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
     return 1;
   }
 
-  int v_size = str_view_array_fill(v_arr, MAX_KEY_COUNT, view_str(values, MAX_ARG_LEN), STR_VIEW(","));
+  int v_size =
+      str_view_array_fill(v_arr, MAX_KEY_COUNT, view_str(values, MAX_ARG_LEN), STR_VIEW(","));
   if (v_size < 0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
     return 1;
