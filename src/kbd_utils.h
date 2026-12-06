@@ -28,7 +28,6 @@ typedef struct {
   char velocity;
   char *client_name; // MIDI client to create
 
-  str_buf_t key_arg;
   snd_seq_t *seq_handle;
   int port_id;
 

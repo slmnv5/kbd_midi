@@ -6,6 +6,8 @@
 #include "kbd_utils.h"
 #include "midi_utils.h"
 
+#define MAX_KEY_COUNT 32
+
 static const char *gHelpStr =
     "You must be admin or belong to group 'Input'.\n"
     "App. creates MIDI OUT port and sends MIDI command when\n"
@@ -87,24 +89,27 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
     return 1;
   }
 
-  const size_t max_arr_size = 32;
-  str_view_t k_arr[max_arr_size], v_arr[max_arr_size];
+  str_view_t k_arr[MAX_KEY_COUNT], v_arr[MAX_KEY_COUNT];
 
-  str_view_t keys_view = view_str(keys, MAX_ARG_LEN);
-  str_view_t values_view = view_str(values, MAX_ARG_LEN);
-  moc->key_arg = STR_BUF(MAX_ARG_LEN);
-  buf_append(&(moc->key_arg), keys_view);
-  buf_to_upper(&(moc->key_arg));
-  keys_view = str_buf_as_view(&(moc->key_arg));
+ 
+  str_buf_t key_arg = STR_BUF(MAX_ARG_LEN);
+  if (!buf_append(&key_arg, view_str(keys, MAX_ARG_LEN))) {
+    return 1;
+  }
+  buf_to_upper(key_arg);
+  
 
-  int k_size = str_view_array_fill(k_arr, max_arr_size, keys_view, STR_VIEW(","));
+  int k_size = str_view_array_fill(k_arr, MAX_KEY_COUNT, view_buf(&key_arg), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
   }
 
-  int v_size = str_view_array_fill(v_arr, max_arr_size, values_view, STR_VIEW(","));
-
+  int v_size = str_view_array_fill(v_arr, MAX_KEY_COUNT, view_str(values, MAX_ARG_LEN), STR_VIEW(","));
+  if (v_size < 0) {
+    fprintf(stderr, "Failed to split values: %s\n", values);
+    return 1;
+  }
   if (k_size != v_size) {
     fprintf(stderr, "Keys and values have different sizes\n");
     return 1;
