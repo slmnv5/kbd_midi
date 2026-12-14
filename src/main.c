@@ -98,7 +98,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   }
   buf_to_upper(&g_key_arg);
 
-  int k_size = view_array_fill(k_arr, MAX_KEYS, view_buf(&g_key_arg), STR_VIEW(","));
+  int k_size = view_array_fill(k_arr, MAX_KEYS, view_from_buf(&g_key_arg), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
     return 1;
