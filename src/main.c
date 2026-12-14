@@ -125,7 +125,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   list_kv_reset_iter(&moc->list_kv);
   while (list_kv_has_next(&moc->list_kv)) {
     kv_t kv = list_kv_get_next(&moc->list_kv);
-    printf("key: %.*s -- value: %d\n", (int)kv.key.len, kv.key.data, kv.value, kv.value);
+    printf("key: %.*s -- value: %d\n", (int)kv.key.len, kv.key.data, kv.value);
   }
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);
