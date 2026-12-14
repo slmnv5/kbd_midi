@@ -1,16 +1,16 @@
 #ifndef HANDY_STRING_H
 #define HANDY_STRING_H
 
-#include <assert.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 
 /**
  * A read-only reference to a string slice.
  * Memory belongs to an external owner.
- * Invariant: data == NULL implies len == 0.
+ * Invariant: data != NULL (empty views point to ""), and len <= PTRDIFF_MAX.
  */
 typedef struct {
   const char *data;
@@ -20,7 +20,7 @@ typedef struct {
 /**
  * A mutable reference to a string slice.
  * Memory belongs to this struct.
- * Invariant: data == NULL implies len == 0, and len <= capacity.
+ * Invariant: data == NULL implies len == 0, and len <= capacity <= PTRDIFF_MAX.
  */
 typedef struct {
   char *data;
@@ -32,33 +32,30 @@ typedef struct {
 #define STR_VIEW(literal) ((str_view_t){.data = ("" literal ""), .len = sizeof(literal) - 1})
 // Helper macro for creating string buffers from size. Exists only locally!
 #define STR_BUF(size) ((str_buf_t){.data = (char[(size)]){0}, .len = 0, .capacity = (size)})
-
-// print view, no new line
-void view_print(str_view_t s);
-// print buffer, no new line
-void buf_print(str_buf_t b);
+// Empty view to avoid NULL data pointer, returned when input is incorrect or empty
+#define ZERO_VIEW STR_VIEW("")
 
 /**
  * Creates a str_view_t from a null-terminated C-string.
  * Scans for '\0', but reads no more than max_len bytes.
  */
-str_view_t view_str(const char *str, size_t max_len);
+str_view_t view_from_str(const char *str, size_t max_len);
 
 /**
  * Creates a str_view_t from str_buf_t.
  */
-str_view_t view_buf(const str_buf_t *buf);
+str_view_t view_from_buf(const str_buf_t *buf);
 
-int compare_view(str_view_t a, str_view_t b);
+int compare_views(str_view_t a, str_view_t b);
 
 /**
  * Finds the first occurrence of a needle view in a haystack view.
- * @return A new str_view_t pointing to the match, or an empty view if not found.
+ * @return A new str_view_t pointing to the match, or ZERO_VIEW if not found.
  */
 str_view_t view_find(str_view_t haystack, str_view_t needle);
 
 /**
- * First found substring between two marker views or an empty view.
+ * First found substring between two marker views or ZERO_VIEW.
  * @return A new str_view_t.
  */
 str_view_t view_between(str_view_t s, str_view_t m1, str_view_t m2);
@@ -77,7 +74,7 @@ str_view_t view_strip(str_view_t s);
  * Appends a string view to a string buffer, updating its length.
  * @return true on success, false on failure/overflow.
  */
-bool buf_append(str_buf_t *buf, const str_view_t s);
+bool buf_append(str_buf_t *buf, str_view_t s);
 
 /**
  * Splits a string view into an array of string views using a delimiter view.
@@ -90,35 +87,41 @@ int view_array_fill(str_view_t arr[], size_t arr_size, str_view_t input, str_vie
 
 #ifdef HANDY_STRING_IMPLEMENTATION
 
-#define ASSERT_VIEW_VALID(v) assert((v).data != NULL || (v).len == 0)
-#define ASSERT_BUF_VALID(b)                                                                        \
-  do {                                                                                             \
-    assert((b) != NULL);                                                                           \
-    assert((b)->data != NULL || (b)->len == 0);                                                    \
-    assert((b)->len <= (b)->capacity);                                                             \
-  } while (0)
-
-void view_print(str_view_t s) {
-  if (s.data == NULL || s.len == 0) {
-    printf("<empty>");
-    return;
+// Validates and normalizes a view in place.
+// Returns true if valid (including {NULL, 0} normalized to ZERO_VIEW).
+// Returns false if corrupted (e.g., {NULL, >0} or negative size wrap-around) after resetting to
+// ZERO_VIEW.
+static inline bool is_valid_view(str_view_t *v) {
+  if (!v) {
+    return false;
   }
-  size_t show = s.len < 32 ? s.len : 32;
-  printf("\"%.*s%s\" (len=%zu)\n", (int)show, s.data, s.len > show ? "..." : "", s.len);
+  if (v->data == NULL) {
+    bool was_empty = (v->len == 0);
+    *v = ZERO_VIEW;
+    return was_empty;
+  }
+  if (v->len > (size_t)PTRDIFF_MAX) {
+    *v = ZERO_VIEW;
+    return false;
+  }
+  return true;
 }
 
-void buf_print(str_buf_t b) {
-  if (b.data == NULL || b.len == 0) {
-    printf("<empty> (cap=%zu)\n", b.capacity);
-    return;
+// Validates that a buffer pointer and its capacity/length invariants are safe.
+static inline bool is_valid_buf(const str_buf_t *b) {
+  if (!b || !b->data || b->capacity == 0) {
+    return false;
   }
-  size_t show = b.len < 32 ? b.len : 32;
-  printf("\"%.*s%s\" (len=%zu, cap=%zu)\n", (int)show, b.data, b.len > show ? "..." : "", b.len,
-         b.capacity);
+  if (b->capacity > (size_t)PTRDIFF_MAX || b->len > b->capacity) {
+    return false;
+  }
+  return true;
 }
 
-str_view_t view_str(const char *str, size_t max_len) {
-  if (!str) return (str_view_t){.data = NULL, .len = 0};
+str_view_t view_from_str(const char *str, size_t max_len) {
+  if (!str || max_len > (size_t)PTRDIFF_MAX) {
+    return ZERO_VIEW;
+  }
   size_t l = 0;
   while (l < max_len && str[l] != '\0') {
     l++;
@@ -126,15 +129,16 @@ str_view_t view_str(const char *str, size_t max_len) {
   return (str_view_t){.data = str, .len = l};
 }
 
-str_view_t view_buf(const str_buf_t *buf) {
-  if (!buf) return (str_view_t){.data = NULL, .len = 0};
-  ASSERT_BUF_VALID(buf);
+str_view_t view_from_buf(const str_buf_t *buf) {
+  if (!is_valid_buf(buf)) {
+    return ZERO_VIEW;
+  }
   return (str_view_t){.data = buf->data, .len = buf->len};
 }
 
-int compare_view(str_view_t a, str_view_t b) {
-  ASSERT_VIEW_VALID(a);
-  ASSERT_VIEW_VALID(b);
+int compare_views(str_view_t a, str_view_t b) {
+  if (!is_valid_view(&a)) a = ZERO_VIEW;
+  if (!is_valid_view(&b)) b = ZERO_VIEW;
 
   size_t min_len = (a.len < b.len) ? a.len : b.len;
   if (min_len > 0) {
@@ -151,11 +155,11 @@ int compare_view(str_view_t a, str_view_t b) {
 }
 
 str_view_t view_find(str_view_t haystack, str_view_t needle) {
-  ASSERT_VIEW_VALID(haystack);
-  ASSERT_VIEW_VALID(needle);
-
+  if (!is_valid_view(&haystack) || !is_valid_view(&needle)) {
+    return ZERO_VIEW;
+  }
   if (needle.len == 0 || needle.len > haystack.len) {
-    return (str_view_t){.data = NULL, .len = 0};
+    return ZERO_VIEW;
   }
 
   size_t max_idx = haystack.len - needle.len;
@@ -164,51 +168,54 @@ str_view_t view_find(str_view_t haystack, str_view_t needle) {
       return (str_view_t){.data = &haystack.data[i], .len = needle.len};
     }
   }
-  return (str_view_t){.data = NULL, .len = 0};
+  return ZERO_VIEW;
 }
 
 str_view_t view_between(str_view_t s, str_view_t m1, str_view_t m2) {
-  ASSERT_VIEW_VALID(s);
-  ASSERT_VIEW_VALID(m1);
-  ASSERT_VIEW_VALID(m2);
+  if (!is_valid_view(&s) || !is_valid_view(&m1) || !is_valid_view(&m2)) {
+    return ZERO_VIEW;
+  }
 
   str_view_t match1 = view_find(s, m1);
-  if (match1.len == 0) return (str_view_t){.data = NULL, .len = 0};
+  if (match1.len == 0) {
+    return ZERO_VIEW;
+  }
 
-  // Advance past the first marker
   const char *start = match1.data + m1.len;
-  size_t remaining_len = (s.data + s.len) - start;
+  size_t remaining_len = (size_t)((s.data + s.len) - start);
   str_view_t remainder = {.data = start, .len = remaining_len};
 
-  // Find the second marker in the remainder
   str_view_t match2 = view_find(remainder, m2);
-  if (match2.len == 0) return (str_view_t){.data = NULL, .len = 0};
+  if (match2.len == 0) {
+    return ZERO_VIEW;
+  }
 
-  // Return the view cleanly pinned between them
-  size_t inner_len = match2.data - start;
+  size_t inner_len = (size_t)(match2.data - start);
   return (str_view_t){.data = start, .len = inner_len};
 }
 
 void buf_to_upper(str_buf_t *buf) {
-  if (!buf) return;
-  ASSERT_BUF_VALID(buf);
+  if (!is_valid_buf(buf)) {
+    return;
+  }
   for (size_t i = 0; i < buf->len; i++) {
     buf->data[i] = (char)toupper((unsigned char)buf->data[i]);
   }
 }
 
 void buf_to_lower(str_buf_t *buf) {
-  if (!buf) return;
-  ASSERT_BUF_VALID(buf);
+  if (!is_valid_buf(buf)) {
+    return;
+  }
   for (size_t i = 0; i < buf->len; i++) {
     buf->data[i] = (char)tolower((unsigned char)buf->data[i]);
   }
 }
 
 str_view_t view_strip(str_view_t s) {
-  ASSERT_VIEW_VALID(s);
-  if (!s.len) return s;
-
+  if (!is_valid_view(&s) || s.len == 0) {
+    return ZERO_VIEW;
+  }
   while (s.len > 0 && isspace((unsigned char)*s.data)) {
     s.data++;
     s.len--;
@@ -216,43 +223,31 @@ str_view_t view_strip(str_view_t s) {
   while (s.len > 0 && isspace((unsigned char)s.data[s.len - 1])) {
     s.len--;
   }
-  return s;
+  return (s.len == 0) ? ZERO_VIEW : s;
 }
 
-bool buf_append(str_buf_t *buf, const str_view_t s) {
-  ASSERT_VIEW_VALID(s);
-  if (!buf) {
+bool buf_append(str_buf_t *buf, str_view_t s) {
+  if (!is_valid_buf(buf) || !is_valid_view(&s)) {
     return false;
   }
-  ASSERT_BUF_VALID(buf);
-
-  if (!buf->data || !buf->capacity) {
-    return false;
-  }
-
-  if (!s.len) {
+  if (s.len == 0) {
     return true;
   }
-
-  size_t available = buf->capacity - buf->len;
-  if (s.len > available) {
+  if (s.len > buf->capacity - buf->len) {
     return false;
   }
-
   memmove(buf->data + buf->len, s.data, s.len);
   buf->len += s.len;
-
   return true;
 }
 
 int view_array_fill(str_view_t arr[], size_t arr_size, str_view_t input, str_view_t delim) {
-  ASSERT_VIEW_VALID(input);
-  ASSERT_VIEW_VALID(delim);
-
-  if (!arr || arr_size == 0) {
+  if (!arr || arr_size == 0 || arr_size > (size_t)PTRDIFF_MAX) {
     return -1;
   }
-
+  if (!is_valid_view(&input) || !is_valid_view(&delim)) {
+    return -1;
+  }
   if (input.len == 0) {
     return 0;
   }
@@ -269,7 +264,7 @@ int view_array_fill(str_view_t arr[], size_t arr_size, str_view_t input, str_vie
       return -1;
     }
 
-    if (remaining.len == 0) { // empty node at the end
+    if (remaining.len == 0) {
       arr[count++] = (str_view_t){.data = remaining.data, .len = 0};
       return count;
     }
@@ -279,15 +274,12 @@ int view_array_fill(str_view_t arr[], size_t arr_size, str_view_t input, str_vie
       arr[count++] = remaining;
       break;
     }
-
     str_view_t chunk = {.data = remaining.data, .len = (size_t)(found.data - remaining.data)};
     arr[count++] = chunk;
-
     size_t consumed = chunk.len + delim.len;
     remaining.data += consumed;
     remaining.len -= consumed;
   }
-
   return count;
 }
 
