@@ -1,5 +1,5 @@
 #ifndef MIDI_UTILS_H
-#define MIDIUTILS_H
+#define MIDI_UTILS_H
 
 #include "kbd_utils.h"
 
