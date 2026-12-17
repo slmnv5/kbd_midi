@@ -163,8 +163,7 @@ int main(int argc, char *argv[]) {
 
   client_info_t moc = {0}; // MIDI output client struct to keep MIDI client
   int fd;                  // kbd file descriptor
-  int err = 0;
-  if (!check_input(argc, argv, &moc))) {
+  if (!check_input(argc, argv, &moc)) {
     return 1;
   }
 
