@@ -88,30 +88,30 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
   if (values == NULL) {
     fprintf(stderr, "Missing --values argument\n");
     fprintf(stderr, "%s", gHelpStr);
-    return 1;
+    return false;
   }
 
   str_view_t k_arr[MAX_KEYS], v_arr[MAX_KEYS];
 
   if (!buf_append(&g_key_arg, view_from_str(keys, MAX_ARG_LEN))) {
-    return 1;
+    return false;
   }
   buf_to_upper(&g_key_arg);
 
   int k_size = view_array_fill(k_arr, MAX_KEYS, view_from_buf(&g_key_arg), STR_VIEW(","));
   if (k_size < 0) {
     fprintf(stderr, "Failed to split keys: %s\n", keys);
-    return 1;
+    return false;
   }
 
   int v_size = view_array_fill(v_arr, MAX_KEYS, view_from_str(values, MAX_ARG_LEN), STR_VIEW(","));
   if (v_size < 0) {
     fprintf(stderr, "Failed to split values: %s\n", values);
-    return 1;
+    return false;
   }
   if (k_size != v_size) {
     fprintf(stderr, "Keys and values have different sizes\n");
-    return 1;
+    return false;
   }
 
   for (int i = 0; i < k_size; i++) {
@@ -164,15 +164,15 @@ int main(int argc, char *argv[]) {
   client_info_t moc = {0}; // MIDI output client struct to keep MIDI client
   int fd;                  // kbd file descriptor
   int err = 0;
-  if ((err = check_input(argc, argv, &moc)) != 0) {
-    return err;
+  if (!check_input(argc, argv, &moc))) {
+    return 1;
   }
 
-  if ((err = open_kbd(&fd)) != 0) {
-    return err;
+  if (!open_kbd(&fd)) {
+    return 1;
   }
 
-  if ((err = open_midi_out_port(&moc.seq_handle, &moc.port_id, moc.client_name)) != 0) {
+  if (open_midi_out_port(&moc.seq_handle, &moc.port_id, moc.client_name) != 0) {
     fprintf(stderr, "Failed to create MIDI OUT port: %s\n", moc.client_name);
     return 1;
   }
