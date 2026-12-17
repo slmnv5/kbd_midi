@@ -30,7 +30,7 @@ static const char *gHelpStr =
     "--keys 'space , tab' --values ' 11 , 12' --client my_midi --channel 0\n"
     "--keys '~ , F2' --values '11,12' --send-cc\n";
 
-static int check_input(int argc, char *argv[], client_info_t *moc) {
+static bool check_input(int argc, char *argv[], client_info_t *moc) {
   // returns zero on success
   moc->client_name = "kbd_midi";
   moc->show_key_pressed = 0;
@@ -40,7 +40,7 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   char *values = NULL;
   if (argc < 3) {
     fprintf(stderr, "%s", gHelpStr);
-    return 1;
+    return false;
   }
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--test") == 0) {
@@ -55,34 +55,34 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
       moc->velocity = atoi(argv[++i]);
       if (moc->velocity < 1 || moc->velocity > 127) {
         fprintf(stderr, "Invalid MIDI velocity: %s\n", argv[i++]);
-        return 1;
+        return false;
       }
     } else if (strcmp(argv[i], "--channel") == 0 && i + 1 < argc) {
       moc->channel = atoi(argv[++i]);
       if (moc->channel < 0 || moc->channel > 15) {
         fprintf(stderr, "Invalid MIDI channel: %s\n", argv[i++]);
-        return 1;
+        return false;
       }
     } else if (strcmp(argv[i], "--send-cc") == 0) {
       moc->send_cc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
       fprintf(stderr, "%s", gHelpStr);
-      return 1;
+      return false;
     } else {
       fprintf(stderr, "Unknown argument: %s\nFor help use: %s --help\n", argv[i], argv[0]);
-      return 1;
+      return false;
     }
   }
 
   if (check_input_client_exists(moc->client_name)) {
     fprintf(stderr, "Quit because client already exists: %s\n", moc->client_name);
-    return 1;
+    return false;
   }
 
   if (keys == NULL) {
     fprintf(stderr, "Missing --keys argument\n");
     fprintf(stderr, "%s", gHelpStr);
-    return 1;
+    return false;
   }
 
   if (values == NULL) {
@@ -135,21 +135,20 @@ static int check_input(int argc, char *argv[], client_info_t *moc) {
   return 0;
 }
 
-static int open_kbd(int *fd) {
+static bool open_kbd(int *fd) {
   // returns zero on success
-
-  const char *device_path = find_keyboard_device();
-  if (device_path == NULL) {
+  char device_path[256]; 
+  if (find_keyboard_device(device_path, sizeof(device_path))) {
     fprintf(stderr, "No keyboard device found\n");
-    return 1;
+    return false;
   }
 
   *fd = open(device_path, O_RDONLY);
   if (*fd == -1) {
     fprintf(stderr, "Failed to open device: %s\n", device_path);
-    return 1;
+    return false;
   }
-  return 0;
+  return true;
 }
 
 void stop_kbd(int *fd, client_info_t *moc) {
@@ -162,7 +161,7 @@ void stop_kbd(int *fd, client_info_t *moc) {
 
 int main(int argc, char *argv[]) {
 
-  client_info_t moc = {0}; // struct to keep MIDI client
+  client_info_t moc = {0}; // MIDI output client struct to keep MIDI client
   int fd;                  // kbd file descriptor
   int err = 0;
   if ((err = check_input(argc, argv, &moc)) != 0) {
@@ -199,7 +198,7 @@ int main(int argc, char *argv[]) {
 void start_kbd(char *keys, char *values) {
 
   char *argv[7];
-  argv[0] = "kbd_midi_tsr";
+  argv[0] = "kbd_midi";
   argv[1] = "--keys";
   argv[2] = keys;
   argv[3] = "--values";

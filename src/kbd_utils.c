@@ -1,6 +1,7 @@
 #include "kbd_utils.h"
 #include "handy_string.h"
 #include "kbd_codes.h"
+#include <stdbool.h>
 
 #define BITS_PER_LONG (8 * sizeof(long))
 #define NBITS(x) ((((x) - 1) / BITS_PER_LONG) + 1)
@@ -8,15 +9,14 @@
 #define BIT(x) (1UL << OFF(x))
 #define LONG(x) ((x) / BITS_PER_LONG)
 #define IS_SET(bit, array) ((array[LONG(bit)] >> OFF(bit)) & 1)
-#define BUF_SIZE 256
+ 
 
-const char *find_keyboard_device() {
-  char *path = malloc(BUF_SIZE);
-  char name[BUF_SIZE] = "Unknown";
+bool find_keyboard_device(char *path, size_t size) {
+  char name[256] = "Unknown";
   unsigned long bitmask[NBITS(KEY_MAX)];
 
   for (int i = 0; i < 32; i++) {
-    snprintf(path, BUF_SIZE, "/dev/input/event%d", i);
+    snprintf(path, size, "/dev/input/event%d", i);
 
     int fd = open(path, O_RDONLY | O_NONBLOCK);
     if (fd < 0) {
@@ -29,13 +29,12 @@ const char *find_keyboard_device() {
         ioctl(fd, EVIOCGNAME(sizeof(name)), name);
         fprintf(stderr, "Keyboard found: %s, name: %s\n", path, name);
         close(fd);
-        return path;
+        return true;
       }
     }
     close(fd);
   }
-  free(path);
-  return NULL;
+  return false;
 }
 
 int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd) {

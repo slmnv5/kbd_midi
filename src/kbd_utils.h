@@ -18,7 +18,7 @@ typedef struct {
 
 DEFINE_LIST(kv_t, kv, (compare_views(a.key, b.key)));
 
-// keep key names and MIDI values
+// MIDI output client -- keep key names and MIDI values
 typedef struct {
   list_kv_t list_kv; //  generic list of key as str_view, value as int
 
@@ -35,6 +35,6 @@ typedef struct {
 
 int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
-const char *find_keyboard_device();
+bool find_keyboard_device();
 
 #endif // KBD_UTILS_H
