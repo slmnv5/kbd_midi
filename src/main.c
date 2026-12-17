@@ -136,7 +136,7 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
 }
 
 static bool open_kbd(int *fd) {
-  char device_path[256]; 
+  char device_path[256];
   if (!find_keyboard_device(device_path, sizeof(device_path))) {
     fprintf(stderr, "No keyboard device found\n");
     return false;

@@ -9,7 +9,6 @@
 #define BIT(x) (1UL << OFF(x))
 #define LONG(x) ((x) / BITS_PER_LONG)
 #define IS_SET(bit, array) ((array[LONG(bit)] >> OFF(bit)) & 1)
- 
 
 bool find_keyboard_device(char *path, size_t size) {
   char name[256] = "Unknown";

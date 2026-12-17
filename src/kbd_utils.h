@@ -4,7 +4,7 @@
 
 #include "handy_list.h"
 #include "handy_string.h"
- 
+
 #include <alsa/asoundlib.h>
 
 #define MAX_TOKEN_COUNT 100
