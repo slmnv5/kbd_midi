@@ -132,13 +132,12 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
   fprintf(stderr, "--channel: %d\n", moc->channel);
   fprintf(stderr, "--send-cc: %d\n", moc->send_cc);
 
-  return 0;
+  return true;
 }
 
 static bool open_kbd(int *fd) {
-  // returns zero on success
   char device_path[256]; 
-  if (find_keyboard_device(device_path, sizeof(device_path))) {
+  if (!find_keyboard_device(device_path, sizeof(device_path))) {
     fprintf(stderr, "No keyboard device found\n");
     return false;
   }
@@ -164,6 +163,7 @@ int main(int argc, char *argv[]) {
   client_info_t moc = {0}; // MIDI output client struct to keep MIDI client
   int fd;                  // kbd file descriptor
   if (!check_input(argc, argv, &moc)) {
+    fprintf(stderr, "Failed to check input arguments");
     return 1;
   }
 
