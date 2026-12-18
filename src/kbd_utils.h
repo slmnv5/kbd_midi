@@ -35,6 +35,6 @@ typedef struct {
 
 int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
-bool find_keyboard_device();
+bool find_keyboard_device(char *path, size_t size);
 
 #endif // KBD_UTILS_H
