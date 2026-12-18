@@ -23,7 +23,6 @@ typedef struct {
   list_kv_t list_kv; //  generic list of key as str_view, value as int
 
   char show_key_pressed; // used in test mode
-  char send_cc;
   char channel; // MIDI channel to create
   char velocity;
   char *client_name; // MIDI client to create
@@ -35,6 +34,6 @@ typedef struct {
 
 int read_kbd(client_info_t *moc, char *byte1, char *byte2, int fd);
 
-bool find_keyboard_device(char *path, size_t size);
+bool find_keyboard_device();
 
 #endif // KBD_UTILS_H

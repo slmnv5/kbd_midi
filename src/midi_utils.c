@@ -17,14 +17,10 @@ void send_midi_event(client_info_t moc, char byte1, char byte2) {
   snd_seq_event_t ev;
   snd_seq_ev_clear(&ev);
 
-  if (moc.send_cc) {
-    snd_seq_ev_set_controller(&ev, moc.channel, byte1, byte2);
-  } else {
     if (byte2)
       snd_seq_ev_set_noteon(&ev, moc.channel, byte1, byte2);
     else
       snd_seq_ev_set_noteoff(&ev, moc.channel, byte1, byte2);
-  }
 
   snd_seq_ev_set_source(&ev, moc.port_id);
   snd_seq_ev_set_subs(&ev);

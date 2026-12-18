@@ -12,16 +12,14 @@ str_buf_t g_key_arg = STR_BUF(MAX_ARG_LEN); // global var, made upper case
 
 static const char *gHelpStr =
     "You must be admin or belong to group 'Input'.\n"
-    "App. creates MIDI OUT port and sends MIDI command when\n"
-    "typing key is pressed or released\n"
-    "when key is released velocity is 0\n"
+    "App. creates MIDI OUT port and sends MIDI note ON/OFF message when\n"
+    "typing key is pressed/released. 'Esc' quits application."
     "Arguments:\n"
-    "  --keys - list of key names to send note, required\n"
-    "  --values - list of MIDI values assigned to keys (0-127), required\n"
-    "  --send-cc - send CC (control change) instead of note, default: false\n"
-    "  --client - MIDI client name default: kbd_midi\n"
-    "  --channel - MIDI channel (0-15), default: 0\n"
-    "  --velocity - MIDI velocity when pressed (1-127), default: 127\n"
+    "  --keys <keys> - list of key names to send note, required\n"
+    "  --values <values> - list of MIDI values assigned to keys (0-127), required\n"
+    "  --client <client> - MIDI client name default: kbd_midi\n"
+    "  --channel <n> - MIDI channel (0-15), default: 0\n"
+    "  --velocity <n> - MIDI velocity when pressed (1-127), default: 127\n"
     "  --test - test mode, print key name and MIDI value\n"
     "  --help - show this info\n\n"
     "Examples, note quotes around spaces:\n"
@@ -35,7 +33,6 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
   moc->client_name = "kbd_midi";
   moc->show_key_pressed = 0;
   moc->velocity = 127;
-  moc->send_cc = 0;
   char *keys = NULL;
   char *values = NULL;
   if (argc < 3) {
@@ -63,8 +60,6 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
         fprintf(stderr, "Invalid MIDI channel: %s\n", argv[i++]);
         return false;
       }
-    } else if (strcmp(argv[i], "--send-cc") == 0) {
-      moc->send_cc = 1;
     } else if (strcmp(argv[i], "--help") == 0) {
       fprintf(stderr, "%s", gHelpStr);
       return false;
@@ -130,7 +125,6 @@ static bool check_input(int argc, char *argv[], client_info_t *moc) {
 
   fprintf(stderr, "--velocity: %d\n", moc->velocity);
   fprintf(stderr, "--channel: %d\n", moc->channel);
-  fprintf(stderr, "--send-cc: %d\n", moc->send_cc);
 
   return true;
 }
