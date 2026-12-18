@@ -12,8 +12,8 @@ The script uses these arguments: --keys 1,2,3 --values 10,20,30 --test
 $ ./kbd_midi_aarch64.bin
 You must be admin or belong to group 'Input'.
 App. creates a MIDI output port and sends MIDI note or CC when
-a key is pressed or released.
-When key is released velocity is 0.
+a key is pressed or released. When key is released velocity is 0. 'Esc' quits the app.
+
 Arguments:
   --keys <keyboard-keys> - list of key names to send note, required
   --values <MIDI-values> - list of MIDI values assigned to keys (0-127), required
