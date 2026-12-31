@@ -87,10 +87,7 @@ int view_array_fill(str_view_t arr[], size_t arr_size, str_view_t input, str_vie
 
 #ifdef HANDY_STRING_IMPLEMENTATION
 
-// Validates and normalizes a view in place.
 // Returns true if valid (including {NULL, 0} normalized to ZERO_VIEW).
-// Returns false if corrupted (e.g., {NULL, >0} or negative size wrap-around) after resetting to
-// ZERO_VIEW.
 static inline bool is_valid_view(str_view_t *v) {
   if (!v) {
     return false;
@@ -137,8 +134,8 @@ str_view_t view_from_buf(const str_buf_t *buf) {
 }
 
 int compare_views(str_view_t a, str_view_t b) {
-  if (!is_valid_view(&a)) a = ZERO_VIEW;
-  if (!is_valid_view(&b)) b = ZERO_VIEW;
+  if (!is_valid_view(&a)) return -1;
+  if (!is_valid_view(&b)) return +1;
 
   size_t min_len = (a.len < b.len) ? a.len : b.len;
   if (min_len > 0) {
